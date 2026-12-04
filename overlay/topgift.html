@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أعلى هدية</title>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  /* ?period=week (الافتراضي: أعلى هدية هالأسبوع) | stream (البث الحالي)  ?title=  ?color= / ?c1= */
+  .tg { position: absolute; top: 2vw; left: 2vw; width: 22vw; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .title { font-size: 1.5vw; font-weight: 900; text-shadow: 0 0 .6vw var(--c1), 0 0 .2vw #000; margin-bottom: .6vw; }
+  .orb { position: relative; width: 16vw; height: 16vw; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle, color-mix(in srgb, var(--c1) 55%, #fff) 0%, var(--c1) 35%, color-mix(in srgb, var(--c2) 70%, transparent) 62%, transparent 72%);
+    animation: glow 2.4s ease-in-out infinite; }
+  @keyframes glow { 50% { filter: brightness(1.2) drop-shadow(0 0 1.5vw var(--c1)); } }
+  .gift { width: 10vw; height: 10vw; object-fit: contain; font-size: 7vw; line-height: 10vw; filter: drop-shadow(0 .4vw .6vw rgba(0,0,0,.5)); }
+  .who { position: absolute; top: .4vw; left: .4vw; display: flex; flex-direction: column; align-items: center; gap: .2vw; }
+  .who .av { width: 4.4vw; height: 4.4vw; border-radius: 50%; object-fit: cover; border: .22vw solid #fde047; background: var(--c2);
+    display: grid; place-items: center; font-weight: 900; font-size: 2vw; box-shadow: 0 0 1vw #facc15; }
+  .who .nm { max-width: 7vw; padding: .1vw .6vw; border-radius: 1vw; font-size: .95vw; font-weight: 900; color: #1a0b2e; background: #fde047;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .coins { margin-top: .4vw; font-size: 1.8vw; font-weight: 900; direction: ltr; text-shadow: 0 0 .7vw #facc15, 0 0 .2vw #000; }
+  .gname { font-size: 1.2vw; font-weight: 700; color: #f5d0fe; text-shadow: 0 0 .3vw #000; }
+  .empty { font-size: 1.2vw; color: #d8b4fe; padding: 2vw 0; }
+  .new { animation: pop .7s cubic-bezier(.2, 1.5, .4, 1); }
+  @keyframes pop { from { transform: scale(.6); opacity: .2; } }
+</style>
+</head>
+<body class="overlay">
+<div class="tg" id="tg" data-ew="22">
+  <div class="title" id="title"></div>
+  <div id="body"><div class="empty">بانتظار أول هدية…</div></div>
+</div>
+<script src="../vendor/socket.io.min.js"></script>
+<script src="client.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const PERIOD = params.get('period') === 'stream' ? 'stream' : 'week';
+const $ = (id) => document.getElementById(id);
+$('title').textContent = params.get('title') || (PERIOD === 'week' ? '🏆 أعلى هدية هالأسبوع' : '🏆 أعلى هدية في البث');
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let lastKey = '';
+function render(tg) {
+  const g = tg?.[PERIOD];
+  const key = g ? `${g.time}` : '';
+  if (key === lastKey) return;
+  const fresh = lastKey !== '';
+  lastKey = key;
+  if (!g) return $('body').replaceChildren(el('div', 'empty', 'بانتظار أول هدية…'));
+  const orb = el('div', 'orb' + (fresh ? ' new' : ''));
+  let gi;
+  if (/^https?:/.test(g.giftImage || '')) { gi = el('img', 'gift'); gi.src = g.giftImage; gi.referrerPolicy = 'no-referrer'; }
+  else gi = el('div', 'gift', g.giftImage || '🎁');
+  const who = el('div', 'who'); who.append(avatarEl(g.user, 'av'), el('div', 'nm', g.user?.nickname || ''));
+  orb.append(gi, who);
+  const wrap = el('div');
+  wrap.style.cssText = 'display:flex;flex-direction:column;align-items:center';
+  wrap.append(orb, el('div', 'coins', `🪙 ${Number(g.totalCoins || 0).toLocaleString('en')}`), el('div', 'gname', `${g.giftName} ×${g.repeatCount || 1}`));
+  $('body').replaceChildren(wrap);
+}
+const socket = connect();
+socket.on('init', (d) => render(d.topGift));
+socket.on('top-gift', render);
+</script>
+</body>
+</html>

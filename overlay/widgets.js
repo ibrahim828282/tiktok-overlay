@@ -20,6 +20,8 @@
       { key: 'top-gifters', icon: '👑', name: 'أكبر الداعمين', rel: 'top?board=gifters', titled: 1, size: [420, 330], sim: 'gift', desc: 'أعلى 5 بالعملات في البث الحالي.' },
       { key: 'top-likers', icon: '👍', name: 'أكثر الكبّاسين', rel: 'top?board=likers', titled: 1, size: [420, 330], sim: 'like', desc: 'أعلى 5 باللايكات في البث الحالي.' },
       { key: 'top-sharers', icon: '🔁', name: 'أكثر المشاركين', rel: 'top?board=sharers', titled: 1, size: [420, 330], sim: 'share', desc: 'أعلى 5 بالمشاركات في البث الحالي.' },
+      { key: 'top-gift', icon: '🏆', name: 'أعلى هدية', rel: 'topgift', size: [420, 520], sim: 'bigGift', titled: 1, colors: 1, period: 1,
+        desc: 'أغلى هدية وحدة وصلت هالأسبوع (أو في البث الحالي) مع صورة اللي أرسلها.' },
     ]),
     ...g('الأحداث المباشرة', [
       { key: 'chat', icon: '💬', name: 'التعليقات المباشرة', rel: 'chat', size: [520, 560], sim: 'chat', desc: 'آخر التعليقات بصور أصحابها، تتحدث لحظة بلحظة.' },
@@ -58,6 +60,12 @@
     { v: 'ring', name: 'دائرة', ar: 1.3 },
     { v: 'avatar', name: 'صورتك', ar: 1.3 },
   ];
+  const BOARD_STYLES = [
+    { v: 'list', name: 'قائمة', ar: 0.8 },
+    { v: 'bars', name: 'أشرطة ملونة', ar: 0.62 },
+    { v: 'podium', name: 'منصة التتويج', ar: 0.62 },
+    { v: 'orbs', name: 'دوائر', ar: 0.42 },
+  ];
   const JAR_STYLES = [
     { v: 'jar', name: 'جرة', ar: 1.25 },
     { v: 'bowl', name: 'حوض', ar: 1.25 },
@@ -72,6 +80,7 @@
   for (const w of window.WIDGETS) {
     if (w.goal) { w.titled = 1; w.styles = GOAL_STYLES; w.colors = 1; w.target = 1; }
     if (w.jar) w.styles = JAR_STYLES;
+    if (w.rel.startsWith('top?')) { w.board = 1; w.styles = BOARD_STYLES; w.colors = 1; }
   }
   window.widgetByKey = (k) => window.WIDGETS.find((w) => w.key === k);
   // رابط ودجت في المشهد مع خياراته (العنوان/الشكل/اللون)
@@ -82,8 +91,13 @@
     if (w.colors && opts.color) q += '&color=' + encodeURIComponent(opts.color);
     if (w.colors && opts.c1) q += '&c1=' + encodeURIComponent(opts.c1) + '&c2=' + encodeURIComponent(opts.c2 || opts.c1);
     if (w.target && opts.target > 0) q += '&target=' + opts.target;
+    if (w.board && opts.full) q += '&full=1';
+    if (w.board && opts.count) q += '&count=' + opts.count;
+    if (w.period && opts.period) q += '&period=' + opts.period;
     return window.embedSrc(w, q + extra);
   };
+  // رابط مستقل للودجت (بدون وضع المشهد) مع خياراته
+  window.widgetLink = (w, opts = {}) => window.layerSrc(w, opts).replace(/([?&])embed=1&?/, '$1').replace(/[?&]$/, '');
   // رابط الودجت داخل المشهد (وضع embed: الودجت يملأ مربعه)
   window.embedSrc = (w, extra = '') => `${w.rel}${w.rel.includes('?') ? '&' : '?'}embed=1${extra}`;
 })();

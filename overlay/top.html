@@ -2,70 +2,162 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<title>أكبر الداعمين</title>
+<title>التصنيف</title>
 <link rel="stylesheet" href="../theme.css">
 <style>
-  .box { position: absolute; top: 3vw; right: 2vw; width: 22vw; padding: 1.2vw; border-radius: 1.4vw;
-    background: linear-gradient(160deg, rgba(40, 10, 70, .88), rgba(70, 10, 55, .88));
-    border: .18vw solid var(--purple); box-shadow: 0 0 1vw rgba(168,85,247,.8), 0 0 3vw rgba(236,72,153,.35); }
-  h2 { margin: 0 0 .8vw; font-size: 1.6vw; font-weight: 900; text-align: center; text-shadow: var(--glow-pink); }
-  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .5vw; }
-  li { display: flex; align-items: center; gap: .7vw; padding: .5vw .7vw; border-radius: .8vw; background: rgba(255,255,255,.06);
-    animation: slide .5s cubic-bezier(.2, 1.3, .4, 1) both; }
-  li:nth-child(1) { background: linear-gradient(90deg, rgba(250,204,21,.25), rgba(255,255,255,.05)); }
-  .rank { width: 1.8vw; font-size: 1.3vw; font-weight: 900; text-align: center; flex: none; }
-  .av { width: 2.4vw; height: 2.4vw; border-radius: 50%; object-fit: cover; flex: none; background: var(--grad);
-    display: grid; place-items: center; font-weight: 900; font-size: 1.1vw; border: .12vw solid #fff; }
-  .name { flex: 1; font-size: 1.15vw; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .coins { font-size: 1.1vw; font-weight: 800; color: #f9a8d4; direction: ltr; }
+  /* ?board=gifters|likers|sharers  ?style=list|bars|podium|orbs  ?count=3..10  ?full=1 (الرقم كامل)  ?title=  ?color= / ?c1= */
+  .root { position: absolute; top: 3vw; right: 2vw; }
+  .av { border-radius: 50%; object-fit: cover; flex: none; background: linear-gradient(135deg, var(--c2), var(--c1));
+    display: grid; place-items: center; font-weight: 900; color: #fff; }
   .empty { text-align: center; font-size: 1.1vw; color: #d8b4fe; padding: .6vw; }
+  .val { direction: ltr; font-weight: 900; white-space: nowrap; }
   @keyframes slide { from { opacity: 0; transform: translateX(-2vw); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(2vw); } }
+
+  /* ---- قائمة (صندوق) ---- */
+  .s-list { width: 22vw; padding: 1.2vw; border-radius: 1.4vw;
+    background: linear-gradient(160deg, rgba(40, 10, 70, .88), rgba(70, 10, 55, .88));
+    border: .18vw solid color-mix(in srgb, var(--c2) 85%, transparent);
+    box-shadow: 0 0 1vw color-mix(in srgb, var(--c2) 70%, transparent), 0 0 3vw color-mix(in srgb, var(--c1) 30%, transparent); }
+  .s-list h2 { margin: 0 0 .8vw; font-size: 1.6vw; font-weight: 900; text-align: center; text-shadow: 0 0 .6vw var(--c1); }
+  .s-list ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .5vw; }
+  .s-list li { display: flex; align-items: center; gap: .7vw; padding: .5vw .7vw; border-radius: .8vw; background: rgba(255,255,255,.06);
+    animation: slide .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .s-list li:nth-child(1) { background: linear-gradient(90deg, rgba(250,204,21,.25), rgba(255,255,255,.05)); }
+  .s-list .rank { width: 1.8vw; font-size: 1.3vw; font-weight: 900; text-align: center; flex: none; }
+  .s-list .av { width: 2.4vw; height: 2.4vw; font-size: 1.1vw; border: .12vw solid #fff; }
+  .s-list .name { flex: 1; min-width: 0; font-size: 1.15vw; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-list .val { font-size: 1.1vw; color: color-mix(in srgb, var(--c1) 45%, #fff); }
+
+  /* ---- أشرطة ملونة ---- */
+  .s-bars { width: 26vw; }
+  .s-bars h2 { margin: 0 0 .6vw; font-size: 1.4vw; font-weight: 900; text-align: center; text-shadow: 0 0 .6vw var(--c1), 0 0 .2vw #000; }
+  .s-bars ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .55vw; }
+  .s-bars li { display: flex; align-items: center; gap: .8vw; padding: .45vw 1vw .45vw .5vw; border-radius: 3vw;
+    background: linear-gradient(90deg, var(--b2), var(--b1)); box-shadow: 0 0 1vw color-mix(in srgb, var(--b1) 60%, transparent);
+    animation: slide .5s cubic-bezier(.2, 1.3, .4, 1) both; color: #fff; }
+  .s-bars li:nth-child(1) { --b1: #fbbf24; --b2: #f59e0b; transform: scale(1.04); }
+  .s-bars li:nth-child(2) { --b1: #e5e7eb; --b2: #9ca3af; color: #1f2937; }
+  .s-bars li:nth-child(3) { --b1: #fb923c; --b2: #c2410c; }
+  .s-bars li { --b1: var(--c1); --b2: var(--c2); }
+  .s-bars .rank { font-size: 1.4vw; font-weight: 900; width: 1.8vw; text-align: center; flex: none; }
+  .s-bars .av { width: 2.8vw; height: 2.8vw; font-size: 1.3vw; border: .18vw solid rgba(255,255,255,.9); }
+  .s-bars .name { flex: 1; min-width: 0; font-size: 1.35vw; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .s-bars .val { font-size: 1.3vw; padding: .15vw .7vw; border-radius: 2vw; background: rgba(0,0,0,.28); color: #fff; }
+
+  /* ---- منصة التتويج ---- */
+  .s-podium { width: 30vw; text-align: center; }
+  .s-podium h2 { margin: 0 0 .5vw; font-size: 1.5vw; font-weight: 900; text-shadow: 0 0 .6vw var(--c1), 0 0 .2vw #000; }
+  .pod { display: flex; align-items: flex-end; justify-content: center; gap: .4vw; direction: ltr; }
+  .col { width: 9.4vw; display: flex; flex-direction: column; align-items: center; animation: rise .6s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .col .av { width: 5vw; height: 5vw; font-size: 2.2vw; border: .25vw solid var(--m); box-shadow: 0 0 1vw var(--m); }
+  .col.p1 .av { width: 6.6vw; height: 6.6vw; font-size: 2.8vw; }
+  .col .crown { font-size: 1.8vw; height: 2vw; line-height: 2vw; }
+  .col .name { margin-top: .3vw; font-size: 1.2vw; font-weight: 900; max-width: 9vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 0 .3vw #000; }
+  .col .val { font-size: 1.1vw; color: #fde68a; text-shadow: 0 0 .3vw #000; }
+  .step { width: 100%; margin-top: .4vw; border-radius: .6vw .6vw 0 0; display: grid; place-items: center;
+    font-size: 2.4vw; font-weight: 900; color: rgba(255,255,255,.9); background: linear-gradient(180deg, var(--m), color-mix(in srgb, var(--m) 50%, #000));
+    box-shadow: 0 0 1.2vw color-mix(in srgb, var(--m) 50%, transparent); }
+  .p1 { --m: #fbbf24; } .p1 .step { height: 7vw; }
+  .p2 { --m: #d1d5db; } .p2 .step { height: 5vw; }
+  .p3 { --m: #fb923c; } .p3 .step { height: 3.6vw; }
+  .rest { list-style: none; margin: .8vw 0 0; padding: 0; display: grid; gap: .35vw; }
+  .rest li { display: flex; align-items: center; gap: .6vw; padding: .35vw .8vw; border-radius: 2vw; background: rgba(20, 6, 38, .8);
+    border: .1vw solid color-mix(in srgb, var(--c1) 50%, transparent); font-size: 1.1vw; font-weight: 800; }
+  .rest .av { width: 2vw; height: 2vw; font-size: .9vw; }
+  .rest .name { flex: 1; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ---- دوائر ---- */
+  .s-orbs { width: 40vw; text-align: center; }
+  .s-orbs h2 { margin: 0 0 .8vw; font-size: 1.5vw; font-weight: 900; text-shadow: 0 0 .6vw var(--c1), 0 0 .2vw #000; }
+  .orbs { display: flex; align-items: center; justify-content: center; gap: .8vw; direction: ltr; }
+  .orb { display: flex; flex-direction: column; align-items: center; animation: rise .6s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .orb .av { width: var(--s); height: var(--s); font-size: calc(var(--s) * .42); border: .25vw solid #fff;
+    box-shadow: 0 0 0 .3vw var(--c1), 0 0 1.6vw var(--c1), 0 0 3vw var(--c2); }
+  .orb .tag { margin-top: -.9vw; position: relative; padding: .25vw .8vw; border-radius: 1vw; max-width: calc(var(--s) * 1.3);
+    background: linear-gradient(135deg, var(--c2), var(--c1)); box-shadow: 0 0 .8vw var(--c1); }
+  .orb .name { font-size: 1vw; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .orb .val { font-size: .95vw; color: #fde68a; }
+  .orb .rk { font-size: 1.1vw; font-weight: 900; margin-bottom: .2vw; }
 </style>
 </head>
 <body class="overlay">
-<div class="box" data-ew="22">
-  <h2 id="title">👑 أكبر الداعمين</h2>
-  <ol id="list"></ol>
-</div>
+<div class="root" id="root" data-ew="22"><h2 id="title"></h2><div id="body"></div></div>
 <script src="../vendor/socket.io.min.js"></script>
 <script src="client.js"></script>
 <script>
-// ?board=gifters (الافتراضي) | likers | sharers — ?count=5 — ?title=
 const params = new URLSearchParams(location.search);
 const BOARD = ['gifters', 'likers', 'sharers'].includes(params.get('board')) ? params.get('board') : 'gifters';
-const COUNT = Math.min(10, Math.max(1, Number(params.get('count')) || 5));
+const STYLES = { list: 22, bars: 26, podium: 30, orbs: 40 };
+const STYLE = STYLES[params.get('style')] ? params.get('style') : 'list';
+const COUNT = Math.min(10, Math.max(3, Number(params.get('count')) || 5));
+const FULL = params.get('full') === '1';
 const META = {
   gifters: ['👑 أكبر الداعمين', 'coins', '🪙', 'لا يوجد داعمين بعد'],
   likers: ['❤️ أكثر الكبّاسين', 'likes', '❤️', 'لا يوجد لايكات بعد'],
   sharers: ['🔁 أكثر المشاركين', 'shares', '🔁', 'لا يوجد مشاركات بعد'],
 };
 const [TITLE, FIELD, UNIT, EMPTY] = META[BOARD];
+const root = document.getElementById('root'), body = document.getElementById('body');
+root.classList.add('s-' + STYLE);
+root.dataset.ew = STYLES[STYLE];
 document.getElementById('title').textContent = params.get('title') || TITLE;
-const MEDALS = ['🥇', '🥈', '🥉', '4', '5', '6', '7', '8', '9', '10'];
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const num = (n) => (FULL ? Number(n || 0).toLocaleString('en') : compact.format(n || 0));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const val = (s) => el('span', 'val', `${num(s[FIELD])} ${UNIT}`);
+
+function list(top, ranks) {
+  const ol = el('ol');
+  ol.append(...top.map((s, i) => {
+    const li = el('li'); li.style.animationDelay = (i * 70) + 'ms';
+    li.append(el('span', 'rank', ranks ? ranks[i] : String(i + 1)), avatarEl(s, 'av'), el('span', 'name', s.nickname), val(s));
+    return li;
+  }));
+  return ol;
+}
+function podium(top) {
+  const pod = el('div', 'pod');
+  // الترتيب على الشاشة: الثاني، الأول، الثالث
+  for (const i of [1, 0, 2]) {
+    const s = top[i];
+    const col = el('div', `col p${i + 1}`); col.style.animationDelay = (i * 120) + 'ms';
+    if (!s) { col.style.visibility = 'hidden'; col.append(el('div', 'av'), el('div', 'step')); pod.append(col); continue; }
+    col.append(el('div', 'crown', i === 0 ? '👑' : ''), avatarEl(s, 'av'), el('div', 'name', s.nickname), val(s), el('div', 'step', String(i + 1)));
+    pod.append(col);
+  }
+  const wrap = el('div'); wrap.append(pod);
+  if (top.length > 3) {
+    const rest = el('ol', 'rest');
+    rest.append(...top.slice(3).map((s, k) => { const li = el('li'); li.append(el('b', null, String(k + 4)), avatarEl(s, 'av'), el('span', 'name', s.nickname), val(s)); return li; }));
+    wrap.append(rest);
+  }
+  return wrap;
+}
+function orbs(top) {
+  // الأكبر في النص، والباقي يتوزعون على الجنبين
+  const order = [];
+  top.forEach((s, i) => (i % 2 ? order.unshift([s, i]) : order.push([s, i])));
+  const row = el('div', 'orbs');
+  row.append(...order.map(([s, i]) => {
+    const o = el('div', 'orb'); o.style.setProperty('--s', [7.5, 6, 6, 5, 5, 4.4, 4.4, 4, 4, 3.6][i] + 'vw'); o.style.animationDelay = (i * 90) + 'ms';
+    const tag = el('div', 'tag'); tag.append(el('div', 'name', s.nickname), val(s));
+    o.append(el('div', 'rk', ['👑', '🥈', '🥉'][i] || String(i + 1)), avatarEl(s, 'av'), tag);
+    return o;
+  }));
+  return row;
+}
 let last = '';
 function render(all) {
   const top = (all || []).slice(0, COUNT);
-  const key = JSON.stringify(top.map((s) => [s.uniqueId, s[FIELD]]));
+  const key = JSON.stringify(top.map((s) => [s.uniqueId, s[FIELD], s.avatar]));
   if (key === last) return;
   last = key;
-  const list = document.getElementById('list');
-  if (!top.length) {
-    const d = document.createElement('div'); d.className = 'empty'; d.textContent = EMPTY;
-    return list.replaceChildren(d);
-  }
-  list.replaceChildren(...top.map((s, i) => {
-    const li = document.createElement('li');
-    li.style.animationDelay = (i * 70) + 'ms';
-    const rank = document.createElement('span'); rank.className = 'rank'; rank.textContent = MEDALS[i];
-    let av;
-    if (s.avatar) { av = document.createElement('img'); av.src = s.avatar; av.referrerPolicy = 'no-referrer'; }
-    else { av = document.createElement('div'); av.textContent = (s.nickname || '?').charAt(0); }
-    av.className = 'av';
-    const name = document.createElement('span'); name.className = 'name'; name.textContent = s.nickname;
-    const coins = document.createElement('span'); coins.className = 'coins'; coins.textContent = s[FIELD].toLocaleString('en') + ' ' + UNIT;
-    li.append(rank, av, name, coins);
-    return li;
-  }));
+  if (!top.length) return body.replaceChildren(el('div', 'empty', EMPTY));
+  if (STYLE === 'list') body.replaceChildren(list(top, ['🥇', '🥈', '🥉', '4', '5', '6', '7', '8', '9', '10']));
+  if (STYLE === 'bars') body.replaceChildren(list(top));
+  if (STYLE === 'podium') body.replaceChildren(podium(top));
+  if (STYLE === 'orbs') body.replaceChildren(orbs(top));
 }
 const socket = connect();
 socket.on('init', (d) => render(d.boards?.[BOARD]));

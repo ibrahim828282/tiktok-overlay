@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>التعليقات المباشرة</title>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  /* ?mode=events يعرض كل الأحداث بدل التعليقات فقط */
+  #feed { position: absolute; right: 2vw; bottom: 2vw; width: 28vw; max-height: 60vh; display: flex; flex-direction: column;
+    justify-content: flex-end; gap: .5vw; overflow: hidden;
+    -webkit-mask-image: linear-gradient(to top, #000 75%, transparent); mask-image: linear-gradient(to top, #000 75%, transparent); }
+  .msg { display: flex; align-items: flex-start; gap: .7vw; padding: .6vw .9vw; border-radius: 1vw; direction: rtl;
+    background: rgba(25, 8, 45, .82); border-inline-start: .3vw solid var(--c, var(--pink));
+    animation: in .45s cubic-bezier(.2, 1.3, .4, 1) both; }
+  .av { width: 2.4vw; height: 2.4vw; border-radius: 50%; object-fit: cover; flex: none; background: var(--grad);
+    display: grid; place-items: center; font-weight: 900; font-size: 1.1vw; }
+  .body { min-width: 0; }
+  .name { font-size: 1.05vw; font-weight: 800; color: var(--c, #f9a8d4); }
+  .text { font-size: 1.2vw; font-weight: 500; color: #fff; word-break: break-word; }
+  @keyframes in { from { opacity: 0; transform: translateX(-2vw); } }
+</style>
+</head>
+<body class="overlay">
+<div id="feed"></div>
+<script src="../vendor/socket.io.min.js"></script>
+<script src="client.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const EVENTS = params.get('mode') === 'events' || location.pathname.endsWith('/events');
+const MAX = Math.min(20, Math.max(3, Number(params.get('count')) || 8));
+const COLOR = { chat: '#c084fc', gift: '#facc15', follow: '#22d3ee', share: '#4ade80', subscribe: '#fde047', likeAlert: '#fb7185' };
+const feed = document.getElementById('feed');
+document.title = EVENTS ? 'الأحداث المباشرة' : 'التعليقات المباشرة';
+
+function line(ev) {
+  switch (ev.type) {
+    case 'chat': return ev.comment;
+    case 'gift': return `أرسل ${ev.giftName} ×${ev.repeatCount} 🎁`;
+    case 'follow': return 'تابع البث ➕';
+    case 'share': return 'شارك البث 🔁';
+    case 'subscribe': return 'اشترك ⭐';
+    case 'likeAlert': return `كبس ${ev.likes} لايك ❤️`;
+    default: return null;
+  }
+}
+function add(ev) {
+  if (!EVENTS && ev.type !== 'chat') return;
+  const text = line(ev);
+  if (text == null) return;
+  const m = document.createElement('div');
+  m.className = 'msg';
+  m.style.setProperty('--c', COLOR[ev.type] || '#f9a8d4');
+  const u = ev.user || {};
+  let av;
+  if (u.avatar) { av = document.createElement('img'); av.src = u.avatar; av.referrerPolicy = 'no-referrer'; }
+  else { av = document.createElement('div'); av.textContent = (u.nickname || '?').charAt(0); }
+  av.className = 'av';
+  const body = document.createElement('div'); body.className = 'body';
+  const n = document.createElement('div'); n.className = 'name'; n.textContent = u.nickname || 'مجهول';
+  const t = document.createElement('div'); t.className = 'text'; t.textContent = text;
+  body.append(n, t);
+  m.append(av, body);
+  feed.append(m);
+  while (feed.children.length > MAX) feed.firstChild.remove();
+}
+const socket = connect();
+socket.on('init', (d) => { feed.replaceChildren(); [...d.log].reverse().forEach(add); });
+socket.on('event', add);
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>آخر حدث</title>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  /* شريط صغير: "آخر متابع / آخر هدية / آخر لايك / آخر تعليق" */
+  .card { position: absolute; top: 2vw; right: 2vw; display: flex; align-items: center; gap: 1vw; min-width: 24vw; max-width: 40vw;
+    padding: .8vw 1.4vw .8vw 1vw; border-radius: 3vw; direction: rtl;
+    background: linear-gradient(135deg, rgba(40, 10, 70, .9), rgba(70, 10, 55, .9));
+    border: .18vw solid var(--accent, var(--pink)); box-shadow: 0 0 1vw var(--accent, var(--pink)), 0 0 2.5vw rgba(168,85,247,.45); }
+  .av { width: 3.8vw; height: 3.8vw; border-radius: 50%; object-fit: cover; flex: none; background: var(--grad);
+    display: grid; place-items: center; font-size: 1.8vw; font-weight: 900; border: .15vw solid #fff; }
+  .txt { min-width: 0; flex: 1; }
+  .label { font-size: 1.05vw; font-weight: 800; color: var(--accent, #f9a8d4); }
+  .name { font-size: 1.6vw; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: var(--glow-pink); }
+  .sub { font-size: 1.1vw; color: #f5d0fe; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon { font-size: 2.4vw; flex: none; width: 3vw; height: 3vw; display: grid; place-items: center; }
+  .icon img { width: 100%; height: 100%; object-fit: contain; }
+  .flash { animation: flash .7s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes flash { from { transform: scale(.8); opacity: .3; } }
+</style>
+</head>
+<body class="overlay">
+<div class="card" id="card">
+  <div class="av" id="av">؟</div>
+  <div class="txt"><div class="label" id="label"></div><div class="name" id="name">—</div><div class="sub" id="sub"></div></div>
+  <div class="icon" id="icon"></div>
+</div>
+<script src="../vendor/socket.io.min.js"></script>
+<script src="client.js"></script>
+<script>
+// ?type=follow (الافتراضي) | gift | like | chat
+const params = new URLSearchParams(location.search);
+const TYPE = ['follow', 'gift', 'like', 'chat'].includes(params.get('type')) ? params.get('type') : 'follow';
+const META = {
+  follow: ['آخر متابع', '➕', '#22d3ee'],
+  gift: ['آخر هدية', '🎁', '#facc15'],
+  like: ['آخر لايك', '❤️', '#fb7185'],
+  chat: ['آخر تعليق', '💬', '#c084fc'],
+};
+const [LABEL, ICON, ACCENT] = META[TYPE];
+const $ = (id) => document.getElementById(id);
+$('card').style.setProperty('--accent', ACCENT);
+$('label').textContent = params.get('title') || LABEL;
+$('icon').textContent = ICON;
+let lastTime = 0;
+
+function render(all) {
+  const e = all?.[TYPE];
+  if (!e || e.time === lastTime) return;
+  const fresh = lastTime !== 0;
+  lastTime = e.time;
+  const u = e.user || {};
+  $('name').textContent = u.nickname || '—';
+  const av = $('av');
+  if (u.avatar) {
+    const img = document.createElement('img'); img.className = 'av'; img.id = 'av'; img.src = u.avatar; img.referrerPolicy = 'no-referrer';
+    img.onerror = () => { const d = document.createElement('div'); d.className = 'av'; d.id = 'av'; d.textContent = (u.nickname || '?').charAt(0); img.replaceWith(d); };
+    av.replaceWith(img);
+  } else {
+    const d = document.createElement('div'); d.className = 'av'; d.id = 'av'; d.textContent = (u.nickname || '?').charAt(0); av.replaceWith(d);
+  }
+  let sub = '';
+  if (TYPE === 'gift') {
+    sub = `${e.giftName || 'هدية'} ×${e.repeatCount || 1}`;
+    if (/^https?:/.test(e.giftImage || '')) {
+      const img = document.createElement('img'); img.src = e.giftImage; img.referrerPolicy = 'no-referrer'; $('icon').replaceChildren(img);
+    } else $('icon').textContent = e.giftImage || ICON;
+  }
+  if (TYPE === 'like') sub = `${e.likeCount || 1} لايك`;
+  if (TYPE === 'chat') sub = e.comment || '';
+  $('sub').textContent = sub;
+  if (fresh) { $('card').classList.remove('flash'); void $('card').offsetWidth; $('card').classList.add('flash'); }
+}
+const socket = connect();
+socket.on('init', (d) => render(d.last));
+socket.on('last', render);
+</script>
+</body>
+</html>

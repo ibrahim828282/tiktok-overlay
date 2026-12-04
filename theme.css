@@ -1,0 +1,22 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap');
+
+:root {
+  --purple: #a855f7;
+  --pink: #ec4899;
+  --cyan: #22d3ee;
+  --glow-purple: 0 0 12px rgba(168, 85, 247, .8), 0 0 32px rgba(168, 85, 247, .45);
+  --glow-pink: 0 0 12px rgba(236, 72, 153, .8), 0 0 32px rgba(236, 72, 153, .45);
+  --grad: linear-gradient(135deg, var(--purple), var(--pink));
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; font-family: 'Tajawal', 'Cairo', sans-serif; }
+
+/* الأوفرلي: كل الأبعاد بوحدات vw عشان تتكيف مع أي دقة (المرجع 1920x1080: 1vw = 19.2px) */
+body.overlay {
+  background: transparent !important;
+  overflow: hidden;
+  width: 100vw;
+  height: 100vh;
+  color: #fff;
+}

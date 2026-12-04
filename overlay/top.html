@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>أكبر الداعمين</title>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  .box { position: absolute; top: 3vw; right: 2vw; width: 22vw; padding: 1.2vw; border-radius: 1.4vw;
+    background: linear-gradient(160deg, rgba(40, 10, 70, .88), rgba(70, 10, 55, .88));
+    border: .18vw solid var(--purple); box-shadow: 0 0 1vw rgba(168,85,247,.8), 0 0 3vw rgba(236,72,153,.35); }
+  h2 { margin: 0 0 .8vw; font-size: 1.6vw; font-weight: 900; text-align: center; text-shadow: var(--glow-pink); }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .5vw; }
+  li { display: flex; align-items: center; gap: .7vw; padding: .5vw .7vw; border-radius: .8vw; background: rgba(255,255,255,.06);
+    animation: slide .5s cubic-bezier(.2, 1.3, .4, 1) both; }
+  li:nth-child(1) { background: linear-gradient(90deg, rgba(250,204,21,.25), rgba(255,255,255,.05)); }
+  .rank { width: 1.8vw; font-size: 1.3vw; font-weight: 900; text-align: center; flex: none; }
+  .av { width: 2.4vw; height: 2.4vw; border-radius: 50%; object-fit: cover; flex: none; background: var(--grad);
+    display: grid; place-items: center; font-weight: 900; font-size: 1.1vw; border: .12vw solid #fff; }
+  .name { flex: 1; font-size: 1.15vw; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .coins { font-size: 1.1vw; font-weight: 800; color: #f9a8d4; direction: ltr; }
+  .empty { text-align: center; font-size: 1.1vw; color: #d8b4fe; padding: .6vw; }
+  @keyframes slide { from { opacity: 0; transform: translateX(-2vw); } }
+</style>
+</head>
+<body class="overlay">
+<div class="box">
+  <h2 id="title">👑 أكبر الداعمين</h2>
+  <ol id="list"></ol>
+</div>
+<script src="../vendor/socket.io.min.js"></script>
+<script src="client.js"></script>
+<script>
+// ?board=gifters (الافتراضي) | likers | sharers — ?count=5 — ?title=
+const params = new URLSearchParams(location.search);
+const BOARD = ['gifters', 'likers', 'sharers'].includes(params.get('board')) ? params.get('board') : 'gifters';
+const COUNT = Math.min(10, Math.max(1, Number(params.get('count')) || 5));
+const META = {
+  gifters: ['👑 أكبر الداعمين', 'coins', '🪙', 'لا يوجد داعمين بعد'],
+  likers: ['❤️ أكثر الكبّاسين', 'likes', '❤️', 'لا يوجد لايكات بعد'],
+  sharers: ['🔁 أكثر المشاركين', 'shares', '🔁', 'لا يوجد مشاركات بعد'],
+};
+const [TITLE, FIELD, UNIT, EMPTY] = META[BOARD];
+document.getElementById('title').textContent = params.get('title') || TITLE;
+const MEDALS = ['🥇', '🥈', '🥉', '4', '5', '6', '7', '8', '9', '10'];
+let last = '';
+function render(all) {
+  const top = (all || []).slice(0, COUNT);
+  const key = JSON.stringify(top.map((s) => [s.uniqueId, s[FIELD]]));
+  if (key === last) return;
+  last = key;
+  const list = document.getElementById('list');
+  if (!top.length) {
+    const d = document.createElement('div'); d.className = 'empty'; d.textContent = EMPTY;
+    return list.replaceChildren(d);
+  }
+  list.replaceChildren(...top.map((s, i) => {
+    const li = document.createElement('li');
+    li.style.animationDelay = (i * 70) + 'ms';
+    const rank = document.createElement('span'); rank.className = 'rank'; rank.textContent = MEDALS[i];
+    let av;
+    if (s.avatar) { av = document.createElement('img'); av.src = s.avatar; av.referrerPolicy = 'no-referrer'; }
+    else { av = document.createElement('div'); av.textContent = (s.nickname || '?').charAt(0); }
+    av.className = 'av';
+    const name = document.createElement('span'); name.className = 'name'; name.textContent = s.nickname;
+    const coins = document.createElement('span'); coins.className = 'coins'; coins.textContent = s[FIELD].toLocaleString('en') + ' ' + UNIT;
+    li.append(rank, av, name, coins);
+    return li;
+  }));
+}
+const socket = connect();
+socket.on('init', (d) => render(d.boards?.[BOARD]));
+socket.on('boards', (b) => render(b[BOARD]));
+</script>
+</body>
+</html>

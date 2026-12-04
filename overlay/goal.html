@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شريط الهدف</title>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  .goal { position: absolute; left: 50%; bottom: 4vw; transform: translateX(-50%); width: 50vw; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .6vw; padding: 0 .4vw; }
+  .title { font-size: 1.8vw; font-weight: 900; text-shadow: var(--glow-pink); }
+  .nums { font-size: 1.6vw; font-weight: 700; direction: ltr; text-shadow: var(--glow-purple); }
+  .nums b { color: #f9a8d4; }
+  .track { position: relative; height: 3vw; border-radius: 3vw; background: rgba(20, 5, 40, .8); overflow: hidden;
+    border: .18vw solid rgba(236,72,153,.85); box-shadow: 0 0 1vw rgba(236,72,153,.7), 0 0 2.5vw rgba(168,85,247,.45); }
+  /* الامتلاء من اليمين لليسار بما يناسب RTL */
+  .fill { position: absolute; inset-block: 0; right: 0; width: 0; border-radius: 3vw; background: var(--grad);
+    box-shadow: 0 0 1.2vw rgba(236,72,153,.9); transition: width 1.2s cubic-bezier(.22, 1, .36, 1); overflow: hidden; }
+  .fill::after { content: ''; position: absolute; inset: 0;
+    background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%);
+    animation: shine 2.4s linear infinite; }
+  .pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.5vw; font-weight: 900;
+    text-shadow: 0 0 .5vw #000; direction: ltr; }
+  .done .track { animation: pulse 1s ease-in-out infinite; }
+  @keyframes shine { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
+  @keyframes pulse { 50% { box-shadow: 0 0 2vw rgba(236,72,153,1), 0 0 5vw rgba(168,85,247,.9); } }
+  .bump { animation: bump .5s ease; }
+  @keyframes bump { 40% { transform: scale(1.15); } }
+</style>
+</head>
+<body class="overlay">
+<div class="goal" id="goal">
+  <div class="head">
+    <div class="title" id="title">🎯 هدف الهدايا</div>
+    <div class="nums" id="nums"><b id="coins">0</b> / <span id="target">0</span> <span id="unit">🪙</span></div>
+  </div>
+  <div class="track"><div class="fill" id="fill"></div><div class="pct" id="pct">0%</div></div>
+</div>
+<script src="../vendor/socket.io.min.js"></script>
+<script src="client.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+// ?type=coins (الافتراضي) | likes | follows — و ?title= لتغيير العنوان
+const params = new URLSearchParams(location.search);
+const TYPE = ['coins', 'likes', 'follows'].includes(params.get('type')) ? params.get('type') : 'coins';
+const META = { coins: ['🎯 هدف الهدايا', '🪙'], likes: ['❤️ هدف اللايكات', '❤️'], follows: ['➕ هدف المتابعة', '👤'] };
+$('title').textContent = params.get('title') || META[TYPE][0];
+$('unit').textContent = META[TYPE][1];
+let shown = 0, raf = null, finT = null;
+
+function countTo(target) {
+  cancelAnimationFrame(raf);
+  const from = shown, start = performance.now(), dur = 1200;
+  const step = (now) => {
+    const t = Math.min(1, Math.max(0, (now - start) / dur)), e = 1 - Math.pow(1 - t, 3);
+    shown = Math.round(from + (target - from) * e);
+    $('coins').textContent = shown.toLocaleString('en');
+    if (t < 1) raf = requestAnimationFrame(step);
+  };
+  raf = requestAnimationFrame(step);
+  // لو المتصفح وقّف الأنيميشن (صفحة مخفية) نضمن إن الرقم النهائي يطلع
+  clearTimeout(finT);
+  finT = setTimeout(() => { cancelAnimationFrame(raf); shown = target; $('coins').textContent = target.toLocaleString('en'); }, dur + 100);
+}
+function render({ coins, goal }) {
+  const p = Math.min(100, goal > 0 ? (coins / goal) * 100 : 0);
+  $('fill').style.width = p + '%';
+  $('pct').textContent = Math.floor(p) + '%';
+  $('target').textContent = goal.toLocaleString('en');
+  $('goal').classList.toggle('done', p >= 100);
+  if (coins > shown) { $('nums').classList.remove('bump'); void $('nums').offsetWidth; $('nums').classList.add('bump'); }
+  countTo(coins);
+}
+const socket = connect();
+const pickGoal = (g) => g && g[TYPE] && render({ coins: g[TYPE].value, goal: g[TYPE].target });
+socket.on('init', (d) => pickGoal(d.goals));
+socket.on('goals', pickGoal);
+</script>
+</body>
+</html>

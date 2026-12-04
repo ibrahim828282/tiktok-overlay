@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شاشة الأكشنات</title>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  /* المرجع 1920x1080: 1vw = 19.2px */
+  #stage { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 1.2vw; }
+  /* شكل TikFinity: صورة دائرية ← اليوزر ← الكلام تحت، بدون صندوق */
+  .act { display: flex; flex-direction: column; align-items: center; gap: .5vw; text-align: center; }
+  .avatar { width: 9vw; height: 9vw; border-radius: 50%; object-fit: cover; flex: none; background: var(--grad);
+    display: grid; place-items: center; font-size: 4.5vw; font-weight: 900; color: #fff;
+    box-shadow: 0 0 1.5vw rgba(168,85,247,.8); animation: pop .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+  .name { font-size: 3.2vw; font-weight: 900; color: #e879f9; direction: ltr; line-height: 1.1;
+    text-shadow: 0 0 .25vw #000, 0 .15vw .4vw #000, 0 0 1vw rgba(232,121,249,.7); }
+  .text { font-size: 2.4vw; font-weight: 800; color: #fff; max-width: 70vw; line-height: 1.3; direction: rtl;
+    text-shadow: 0 0 .25vw #000, 0 .15vw .4vw #000, 0 0 .8vw rgba(0,0,0,.8); }
+  .media { max-width: 50vw; max-height: 45vh; border-radius: 1vw; margin-top: .6vw; }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+  .in { animation: enter .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+  .out { animation: leave .5s ease-in both; }
+  @keyframes enter { from { opacity: 0; transform: scale(.6); filter: blur(.5vw); } to { opacity: 1; transform: none; filter: none; } }
+  @keyframes leave { to { opacity: 0; transform: scale(.85); filter: blur(.4vw); } }
+</style>
+</head>
+<body class="overlay">
+<div id="stage"></div>
+<script src="../vendor/socket.io.min.js"></script>
+<script src="client.js"></script>
+<script>
+// ?n=1 … 8
+const SCREEN = Number(new URLSearchParams(location.search).get('n')) || 1;
+const DEFAULT_MS = 5000, MAX_MS = 120000, LEAVE_MS = 500, GAP_MS = 200;
+const stage = document.getElementById('stage');
+const queue = [];
+let busy = false;
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+function el(tag, cls, text) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+}
+function avatar(user = {}) {
+  const letter = () => el('div', 'avatar', (user.nickname || '?').trim().charAt(0));
+  if (!user.avatar) return letter();
+  const img = el('img', 'avatar');
+  img.src = user.avatar; img.referrerPolicy = 'no-referrer';
+  img.onerror = () => img.replaceWith(letter());
+  return img;
+}
+
+// يشغّل الصوت/الفيديو؛ لو المتصفح منع الصوت التلقائي يشغّله بدون صوت
+async function play(m, volume) {
+  m.volume = volume / 100;
+  try { await m.play(); } catch {
+    if (m.tagName === 'VIDEO') { m.muted = true; try { await m.play(); } catch {} }
+  }
+}
+// ينتظر نهاية الوسائط أو المدة المحددة
+function waitMedia(m, ms) {
+  return new Promise((resolve) => {
+    let done = false;
+    const end = () => { if (!done) { done = true; resolve(); } };
+    if (ms) setTimeout(end, ms);
+    else {
+      m.addEventListener('ended', end);
+      m.addEventListener('error', () => setTimeout(end, 1500));
+      setTimeout(end, MAX_MS);
+    }
+  });
+}
+
+async function show(a) {
+  const box = el('div', 'act in');
+  // الصورة واليوزر فوق، الكلام تحت، وبعدها الفيديو/الصورة لو فيه
+  if (a.user) {
+    box.append(avatar(a.user), el('div', 'name', a.user.uniqueId || a.user.nickname));
+  }
+  if (a.text) box.append(el('div', 'text', a.text));
+  let media = null;
+  if (a.media?.kind === 'video') {
+    media = el('video', 'media'); media.src = serverUrl(a.media.url); media.playsInline = true;
+    box.append(media);
+  } else if (a.media?.kind === 'image') {
+    const img = el('img', 'media'); img.src = serverUrl(a.media.url); box.append(img);
+  } else if (a.media?.kind === 'audio') {
+    media = new Audio(serverUrl(a.media.url));
+  }
+  stage.replaceChildren(box);
+
+  const ms = a.duration ? a.duration * 1000 : 0;
+  if (media) {
+    await play(media, a.volume);
+    await waitMedia(media, ms);
+  } else {
+    await sleep(ms || DEFAULT_MS);
+  }
+  box.classList.replace('in', 'out');
+  if (media) media.pause();
+  await sleep(LEAVE_MS);
+  box.remove();
+}
+
+async function runQueue() {
+  if (busy) return;
+  busy = true;
+  while (queue.length) {
+    try { await show(queue.shift()); } catch (e) { console.error(e); }
+    await sleep(GAP_MS);
+  }
+  busy = false;
+}
+
+const socket = connect();
+socket.on('action', (a) => {
+  if (a.screen !== SCREEN) return;
+  queue.push(a);
+  runQueue();
+});
+</script>
+</body>
+</html>

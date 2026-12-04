@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>لوحة الأساطير</title>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  /* لوحة تتبدّل بين التصنيفات (الداعمين ↔ الكبّاسين…) بإطارات أسطورية حول صور الناس.
+     ?boards=gifters,likers,sharers  ?every=7 (ثواني)  ?style=fire|royal|frost|galaxy|thunder|hex
+     ?count=3..10  ?full=1  ?anim=0 (بدون حركة)  ?rc=hex,hex,… (لون كل مركز)  ?nc=hex (الاسم)  ?vc=hex (السكور)  ?color= / ?c1= */
+  @property --a { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+  .lg { position: absolute; top: 1.5vw; left: 50%; transform: translateX(-50%); padding: 0 1vw 1vw; }
+  .head { display: flex; flex-direction: column; align-items: center; gap: .35vw; margin-bottom: .4vw; }
+  .ttl { font-size: 2vw; font-weight: 900; letter-spacing: .05vw; white-space: nowrap;
+    background: linear-gradient(90deg, #fff, color-mix(in srgb, var(--c1) 55%, #fff), #fff); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 .5vw var(--c1)) drop-shadow(0 .15vw .1vw rgba(0,0,0,.6)); }
+  .ttl.swap { animation: ttl .6s cubic-bezier(.2, 1.4, .4, 1); }
+  @keyframes ttl { from { opacity: 0; transform: translateY(-.8vw) scale(.85); } }
+  .prog { width: 12vw; height: .25vw; border-radius: 1vw; background: rgba(255,255,255,.15); overflow: hidden; }
+  .prog i { display: block; height: 100%; width: 100%; background: linear-gradient(90deg, var(--c2), var(--c1)); transform-origin: right; }
+  .prog.run i { animation: prog var(--every) linear forwards; }
+  @keyframes prog { to { transform: scaleX(0); } }
+  .row { display: flex; justify-content: center; align-items: flex-start; gap: .4vw; direction: ltr; }
+  .empty { text-align: center; font-size: 1.3vw; color: #d8b4fe; padding: 2vw; text-shadow: 0 0 .3vw #000; }
+
+  .slot { width: var(--w); display: flex; flex-direction: column; align-items: center; padding-top: var(--dy); }
+  .row.in .slot { animation: flipIn .8s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: var(--d); }
+  .row.out .slot { animation: flipOut .35s ease-in both; animation-delay: calc(var(--d) * .4); }
+  @keyframes flipIn { from { opacity: 0; transform: perspective(40vw) rotateY(95deg) scale(.6); } }
+  @keyframes flipOut { to { opacity: 0; transform: perspective(40vw) rotateY(-95deg) scale(.7); } }
+  .frame { position: relative; width: calc(var(--s) * 1.6); height: calc(var(--s) * 1.6); display: grid; place-items: center; }
+  .fx, .orbit { position: absolute; inset: 0; border-radius: 50%; pointer-events: none; }
+  .av { position: relative; z-index: 2; width: var(--s); height: var(--s); border-radius: 50%; object-fit: cover;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--rc) 70%, #fff), color-mix(in srgb, var(--rc) 45%, #1a0b2e));
+    display: grid; place-items: center; font-size: calc(var(--s) * .42); font-weight: 900; color: #fff; text-shadow: 0 0 .3vw #000; }
+  .rk { position: absolute; z-index: 4; right: 9%; bottom: 9%; width: calc(var(--s) * .36); height: calc(var(--s) * .36); border-radius: 50%;
+    display: grid; place-items: center; font-size: calc(var(--s) * .2); font-weight: 900; color: #fff;
+    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--rc) 60%, #fff), var(--rc) 55%, color-mix(in srgb, var(--rc) 60%, #000));
+    border: .14vw solid #fff; box-shadow: 0 0 .7vw var(--rc); }
+  .crown { position: absolute; z-index: 5; top: -8%; left: 50%; width: calc(var(--s) * .62); transform: translateX(-50%) rotate(-4deg);
+    filter: drop-shadow(0 0 .6vw #facc15) drop-shadow(0 .15vw .15vw rgba(0,0,0,.5)); animation: bob 2.4s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateX(-50%) translateY(-.35vw) rotate(4deg); } }
+  .plate { position: relative; z-index: 6; margin-top: calc(var(--s) * -.14); max-width: 100%; min-width: 78%; padding: .3vw .8vw .35vw; text-align: center; }
+  .nm { font-size: calc(.5vw + var(--s) * .13); font-weight: 900; color: var(--nc); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+  .sc { font-size: calc(.45vw + var(--s) * .11); font-weight: 900; color: var(--vc); direction: ltr; white-space: nowrap; line-height: 1.25; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes spinA { to { --a: 360deg; } }
+  @keyframes twinkle { 50% { opacity: .25; transform: scale(.6); } }
+  .orbit i { position: absolute; left: 50%; top: 50%; }
+
+  /* ---- لهب ---- */
+  .st-fire .fx { inset: -4%; filter: url(#flame) drop-shadow(0 0 .7vw var(--rc));
+    background: radial-gradient(circle, transparent 47%, #fff7c2 50%, color-mix(in srgb, var(--rc) 70%, #ffe066) 54%, var(--rc) 59%, color-mix(in srgb, var(--rc) 55%, #7f1d1d) 65%, transparent 73%); }
+  .st-fire .fx::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; animation: spin 7s linear infinite;
+    background: repeating-conic-gradient(from 0deg, color-mix(in srgb, var(--rc) 80%, #ffe066) 0 5deg, transparent 5deg 13deg);
+    -webkit-mask: radial-gradient(circle, transparent 54%, #000 57%, transparent 72%); mask: radial-gradient(circle, transparent 54%, #000 57%, transparent 72%); }
+  .st-fire .av { box-shadow: 0 0 0 .2vw #2a0a00, 0 0 1.2vw var(--rc); }
+  .st-fire .plate { border-radius: .7vw; background: linear-gradient(180deg, #4a0d02, #1c0400);
+    border: .15vw solid var(--rc); box-shadow: 0 0 .9vw var(--rc), inset 0 .3vw .8vw color-mix(in srgb, var(--rc) 45%, transparent); }
+
+  /* ---- ملكي ---- */
+  .st-royal .fx { inset: 5%; animation: spin 8s linear infinite;
+    background: conic-gradient(#7c4a03, #fde68a, #b45309, #fff7c2, #92400e, #fcd34d, #7c4a03, #fef3c7, #7c4a03);
+    -webkit-mask: radial-gradient(circle, transparent 61%, #000 62.5% 75%, transparent 76.5%); mask: radial-gradient(circle, transparent 61%, #000 62.5% 75%, transparent 76.5%); }
+  .st-royal .frame::before { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rc) 45%, transparent) 40%, transparent 70%); }
+  .st-royal .orbit { animation: spin 16s linear infinite; }
+  .st-royal .orbit i { width: calc(var(--s) * .13); height: calc(var(--s) * .13); margin: calc(var(--s) * -.065);
+    background: linear-gradient(135deg, #fff, var(--rc) 45%, color-mix(in srgb, var(--rc) 50%, #000)); border: .08vw solid #fde68a;
+    transform: rotate(var(--t)) translateY(calc(var(--s) * -.69)) rotate(45deg); box-shadow: 0 0 .5vw var(--rc); }
+  .st-royal .av { box-shadow: 0 0 0 .22vw #fde68a, 0 0 1vw #facc15; }
+  .st-royal .plate { padding-inline: 1.6vw; background: linear-gradient(180deg, #fef3c7, #fbbf24 45%, #b45309);
+    clip-path: polygon(0 0, 100% 0, 93% 50%, 100% 100%, 0 100%, 7% 50%); filter: drop-shadow(0 0 .5vw #facc15); }
+
+  /* ---- جليد ---- */
+  .st-frost .frame { filter: drop-shadow(0 0 .7vw var(--rc)); }
+  .st-frost .fx { inset: -8%; border-radius: 0; animation: spin 24s linear infinite;
+    background: conic-gradient(#e0f2fe, var(--rc), #fff, color-mix(in srgb, var(--rc) 60%, #0c4a6e), #e0f2fe, var(--rc), #fff, #e0f2fe); }
+  .st-frost .fx::after { content: ''; position: absolute; inset: 18%; border-radius: 50%; background: rgba(8, 47, 73, .55); }
+  .st-frost .orbit i { font-size: calc(var(--s) * .2); color: #fff; text-shadow: 0 0 .5vw var(--rc);
+    transform: translate(-50%, -50%) rotate(var(--t)) translateY(calc(var(--s) * -.86)); animation: twinkle 1.8s ease-in-out infinite; animation-delay: var(--dl); }
+  .st-frost .av { box-shadow: 0 0 0 .2vw #fff, 0 0 1vw var(--rc); }
+  .st-frost .plate { border-radius: .7vw; background: linear-gradient(180deg, rgba(224, 242, 254, .3), rgba(12, 74, 110, .75));
+    border: .14vw solid #e0f2fe; box-shadow: 0 0 .8vw var(--rc); backdrop-filter: blur(.4vw); }
+
+  /* ---- مجرّة ---- */
+  .st-galaxy .frame::before { content: ''; position: absolute; inset: -10%; border-radius: 50%;
+    background: radial-gradient(circle, color-mix(in srgb, var(--rc) 55%, transparent) 35%, transparent 68%); animation: twinkle 3s ease-in-out infinite; }
+  .st-galaxy .fx { inset: 3%; animation: spin 5s linear infinite; filter: blur(.06vw);
+    background: conic-gradient(var(--rc), #1e1b4b 18%, #60a5fa 33%, #312e81 50%, #f0abfc 66%, #1e1b4b 82%, var(--rc));
+    -webkit-mask: radial-gradient(circle, transparent 58%, #000 61% 74%, transparent 79%); mask: radial-gradient(circle, transparent 58%, #000 61% 74%, transparent 79%); }
+  .st-galaxy .orbit { animation: spin var(--sp) linear infinite; }
+  .st-galaxy .orbit i { width: calc(var(--s) * .09); height: calc(var(--s) * .09); margin: calc(var(--s) * -.045); border-radius: 50%; background: #fff;
+    box-shadow: 0 0 .4vw #fff, 0 0 1vw var(--rc); transform: rotate(var(--t)) translateY(calc(var(--s) * var(--r))); }
+  .st-galaxy .av { box-shadow: 0 0 0 .18vw rgba(255,255,255,.85), 0 0 1.2vw var(--rc); }
+  .st-galaxy .plate { border-radius: 2vw; border: .13vw solid color-mix(in srgb, var(--rc) 80%, #fff); box-shadow: 0 0 .9vw var(--rc);
+    background: radial-gradient(.12vw .12vw at 20% 30%, #fff, transparent), radial-gradient(.1vw .1vw at 75% 65%, #fff, transparent),
+      radial-gradient(.1vw .1vw at 50% 20%, #fff, transparent), linear-gradient(135deg, #1e1b4b, #3b0764); }
+
+  /* ---- صاعقة ---- */
+  .st-thunder .fx { inset: 1%; filter: url(#zap) drop-shadow(0 0 .4vw var(--rc)) drop-shadow(0 0 1.1vw var(--rc)); animation: flick 1.6s steps(1) infinite;
+    background: radial-gradient(circle, transparent 56%, #fff 58.5%, var(--rc) 61%, transparent 66%, transparent 70%, color-mix(in srgb, var(--rc) 70%, #fff) 72%, transparent 75%); }
+  @keyframes flick { 0%, 100% { opacity: 1; } 8% { opacity: .55; } 11% { opacity: 1; } 47% { opacity: .75; } 50% { opacity: 1; } }
+  .st-thunder .av { box-shadow: 0 0 0 .16vw #fff, 0 0 1.1vw var(--rc); }
+  .st-thunder .plate { border-radius: .4vw; background: linear-gradient(180deg, #0b1230, #050816); border: .13vw solid var(--rc);
+    box-shadow: 0 0 .6vw var(--rc), 0 0 1.4vw color-mix(in srgb, var(--rc) 50%, transparent); animation: flick 2.3s steps(1) infinite; }
+
+  /* ---- سداسي نيون ---- */
+  .st-hex .fx { inset: 6%; border-radius: 0; clip-path: polygon(25% 4%, 75% 4%, 99% 50%, 75% 96%, 25% 96%, 1% 50%); animation: spinA 3s linear infinite;
+    background: conic-gradient(from var(--a), var(--rc), transparent 22%, color-mix(in srgb, var(--rc) 40%, #fff) 50%, transparent 72%, var(--rc)); }
+  .st-hex .fx::after { content: ''; position: absolute; inset: 6%; clip-path: inherit; background: #0b0420; }
+  .st-hex .frame { filter: drop-shadow(0 0 .6vw var(--rc)); }
+  .st-hex .av { border-radius: 0; clip-path: polygon(25% 4%, 75% 4%, 99% 50%, 75% 96%, 25% 96%, 1% 50%); width: calc(var(--s) * 1.1); height: calc(var(--s) * 1.1); }
+  .st-hex .rk { border-radius: .3vw; transform: rotate(45deg); }
+  .st-hex .rk b { transform: rotate(-45deg); }
+  .st-hex .plate { transform: skewX(-12deg); background: rgba(11, 4, 32, .9); border: .14vw solid var(--rc); box-shadow: 0 0 .8vw var(--rc), inset 0 0 .6vw color-mix(in srgb, var(--rc) 40%, transparent); }
+  .st-hex .plate > * { transform: skewX(12deg); }
+
+  .still *, .still *::before, .still *::after { animation: none !important; }
+</style>
+</head>
+<body class="overlay">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <filter id="flame" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence id="flN" type="fractalNoise" baseFrequency="0.02 0.06" numOctaves="2" seed="4">
+        <animate id="flA" attributeName="baseFrequency" dur="2.4s" values="0.02 0.06;0.025 0.09;0.02 0.06" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap id="flD" in="SourceGraphic" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="zap" x="-25%" y="-25%" width="150%" height="150%">
+      <feTurbulence id="zN" type="turbulence" baseFrequency="0.05" numOctaves="1" seed="2">
+        <animate id="zA" attributeName="seed" dur=".9s" values="1;5;9;14;20;27" calcMode="discrete" repeatCount="indefinite"/>
+      </feTurbulence>
+      <feDisplacementMap id="zD" in="SourceGraphic" scale="10" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff7c2"/><stop offset=".45" stop-color="#facc15"/><stop offset="1" stop-color="#b45309"/></linearGradient>
+  </defs>
+</svg>
+<div class="lg" id="root">
+  <div class="head"><div class="ttl" id="ttl"></div><div class="prog" id="prog"><i></i></div></div>
+  <div class="row" id="row"></div>
+</div>
+<script>
+// مقاس اللوحة يعتمد على عدد المراكز، ولازم يتحدد قبل client.js (وضع المشهد يقرأه مرة وحدة)
+(function () {
+  const p = new URLSearchParams(location.search);
+  const n = Math.min(10, Math.max(3, Number(p.get('count')) || 5));
+  window.LG_SIZES = [7.5, 6, 6, 5, 5, 4.4, 4.4, 4, 4, 3.6].slice(0, n);
+  const w = LG_SIZES.reduce((a, s) => a + Math.max(s * 1.6, 7.4) + 0.4, 0) + 2;
+  const r = document.getElementById('root');
+  r.dataset.ew = w.toFixed(1);
+  r.style.width = w.toFixed(1) + 'vw';
+})();
+</script>
+<script src="../vendor/socket.io.min.js"></script>
+<script src="client.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+const META = {
+  gifters: { t: '👑 أكبر الداعمين', f: 'coins', u: '🪙' },
+  likers: { t: '❤️ أكثر الكبّاسين', f: 'likes', u: '❤️' },
+  sharers: { t: '🔁 أكثر المشاركين', f: 'shares', u: '🔁' },
+};
+let BOARDS = (params.get('boards') || 'gifters,likers').split(',').filter((b) => META[b]);
+BOARDS = [...new Set(BOARDS)];
+if (!BOARDS.length) BOARDS = ['gifters', 'likers'];
+const EVERY = Math.min(60, Math.max(3, Number(params.get('every')) || 7));
+const STYLES = ['fire', 'royal', 'frost', 'galaxy', 'thunder', 'hex'];
+const STYLE = STYLES.includes(params.get('style')) ? params.get('style') : 'fire';
+const FULL = params.get('full') === '1';
+const ANIM = params.get('anim') !== '0';
+const hex = (v) => (/^[0-9a-f]{6}$/i.test(v || '') ? '#' + v : null);
+const RC = (params.get('rc') || '').split(',').map(hex);
+const DEF = {
+  fire: { rc: ['#ffb020', '#ff6a00', '#ff6a00', '#ff3d00'], nc: '#ffffff', vc: '#fde68a' },
+  royal: { rc: ['#ef4444', '#3b82f6', '#22c55e', '#a855f7', '#ec4899'], nc: '#3b1d00', vc: '#7c2d12' },
+  frost: { rc: ['#38bdf8', '#7dd3fc', '#7dd3fc', '#a5f3fc'], nc: '#ffffff', vc: '#e0f2fe' },
+  galaxy: { rc: ['#c084fc', '#818cf8', '#818cf8', '#f0abfc'], nc: '#ffffff', vc: '#fde68a' },
+  thunder: { rc: ['#22d3ee', '#a78bfa', '#a78bfa', '#60a5fa'], nc: '#ffffff', vc: '#a5f3fc' },
+  hex: { rc: ['#facc15', '#e5e7eb', '#fb923c', '#ec4899', '#22d3ee'], nc: '#ffffff', vc: '#fde68a' },
+}[STYLE];
+const rankColor = (i) => RC[i] || DEF.rc[Math.min(i, DEF.rc.length - 1)];
+const root = $('root');
+root.classList.add('st-' + STYLE);
+if (!ANIM) { root.classList.add('still'); document.querySelectorAll('animate').forEach((a) => a.remove()); }
+root.style.setProperty('--nc', hex(params.get('nc')) || DEF.nc);
+root.style.setProperty('--vc', hex(params.get('vc')) || DEF.vc);
+root.style.setProperty('--every', EVERY + 's');
+if (BOARDS.length < 2) $('prog').style.display = 'none';
+
+const compact = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+const num = (n) => (FULL ? Number(n || 0).toLocaleString('en') : compact.format(n || 0));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const CROWN = '<svg viewBox="0 0 64 44"><path d="M4 40 L8 12 L22 26 L32 4 L42 26 L56 12 L60 40 Z" fill="url(#cg)" stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"/>'
+  + '<circle cx="32" cy="30" r="4" fill="#ef4444"/><circle cx="18" cy="32" r="3" fill="#3b82f6"/><circle cx="46" cy="32" r="3" fill="#22c55e"/></svg>';
+const STAR_CLIP = (() => {
+  const pts = [];
+  for (let k = 0; k < 24; k++) {
+    const r = k % 2 ? 41 : 50, a = (k / 24) * Math.PI * 2;
+    pts.push(`${(50 + r * Math.sin(a)).toFixed(1)}% ${(50 - r * Math.cos(a)).toFixed(1)}%`);
+  }
+  return `polygon(${pts.join(',')})`;
+})();
+
+function decor(frame) {
+  const fx = el('div', 'fx');
+  if (STYLE === 'frost') fx.style.clipPath = STAR_CLIP;
+  frame.append(fx);
+  const ring = (n, set) => { const o = el('div', 'orbit'); for (let k = 0; k < n; k++) { const i = el('i'); set(i, k); o.append(i); } return o; };
+  if (STYLE === 'royal') frame.append(ring(12, (i, k) => i.style.setProperty('--t', k * 30 + 'deg')));
+  if (STYLE === 'frost') frame.append(ring(6, (i, k) => { i.textContent = '✦'; i.style.setProperty('--t', k * 60 + 30 + 'deg'); i.style.setProperty('--dl', k * 0.3 + 's'); }));
+  if (STYLE === 'galaxy') {
+    for (const [sp, r, n] of [['3.2s', -0.78, 2], ['5.5s', -0.92, 3]]) {
+      const o = ring(n, (i, k) => { i.style.setProperty('--t', (k * 360) / n + 'deg'); i.style.setProperty('--r', r); });
+      o.style.setProperty('--sp', sp);
+      if (sp === '5.5s') o.style.animationDirection = 'reverse';
+      frame.append(o);
+    }
+  }
+}
+function slot(s, i, field, unit) {
+  const S = LG_SIZES[i];
+  const d = el('div', 'slot');
+  d.style.setProperty('--s', S + 'vw');
+  d.style.setProperty('--w', Math.max(S * 1.6, 7.4) + 'vw');
+  d.style.setProperty('--dy', [0, 1.4, 1.4, 2.6, 2.6, 3.4, 3.4, 4, 4, 4.4][i] + 'vw');
+  d.style.setProperty('--rc', rankColor(i));
+  d.style.setProperty('--d', [0, 120, 120, 240, 240, 330, 330, 400, 400, 460][i] + 'ms');
+  const frame = el('div', 'frame');
+  decor(frame);
+  const rk = el('div', 'rk'); rk.append(el('b', null, String(i + 1)));
+  frame.append(avatarEl(s, 'av'), rk);
+  if (i === 0) { const c = el('div', 'crown'); c.innerHTML = CROWN; frame.append(c); }
+  const plate = el('div', 'plate');
+  plate.append(el('div', 'nm', s.nickname || '—'), el('div', 'sc', `${unit} ${num(s[field])}`));
+  d.append(frame, plate);
+  return d;
+}
+// الفلاتر (لهب/صاعقة) بالبكسل، فنضبطها على مقاس الإطار الفعلي
+function tuneFilters() {
+  const f = document.querySelector('.slot .frame');
+  if (!f) return;
+  const px = f.offsetWidth || 150;
+  $('flD').setAttribute('scale', (px * 0.11).toFixed(1));
+  const b = (x, y) => `${(x / px).toFixed(4)} ${(y / px).toFixed(4)}`;
+  $('flN').setAttribute('baseFrequency', b(3, 9));
+  $('flA')?.setAttribute('values', `${b(3, 9)};${b(3.6, 13)};${b(3, 9)}`);
+  $('zD').setAttribute('scale', (px * 0.07).toFixed(1));
+  $('zN').setAttribute('baseFrequency', (7 / px).toFixed(4));
+}
+
+let data = {}, cur = 0, shownKey = '', timer = null, switching = false;
+const listOf = (b) => (data[b] || []).slice(0, LG_SIZES.length);
+function draw(animate) {
+  const b = BOARDS[cur], m = META[b], top = listOf(b);
+  shownKey = b + JSON.stringify(top.map((s) => [s.uniqueId, s[m.f], s.avatar]));
+  if ($('ttl').textContent !== m.t) { $('ttl').textContent = m.t; $('ttl').classList.remove('swap'); void $('ttl').offsetWidth; $('ttl').classList.add('swap'); }
+  const row = $('row');
+  row.className = 'row' + (animate ? ' in' : '');
+  if (!top.length) { row.replaceChildren(el('div', 'empty', 'بانتظار أول داعم…')); return; }
+  // الأول في النص، والباقي يتوزعون يمين ويسار
+  const order = [];
+  top.forEach((s, i) => (i % 2 ? order.unshift([s, i]) : order.push([s, i])));
+  row.replaceChildren(...order.map(([s, i]) => slot(s, i, m.f, m.u)));
+  tuneFilters();
+}
+function restartProg() {
+  const p = $('prog'); p.classList.remove('run'); void p.offsetWidth; p.classList.add('run');
+}
+function next() {
+  if (BOARDS.length < 2 || switching) return;
+  // نتخطى التصنيف الفاضي لو فيه غيره عنده ناس
+  let n = cur;
+  for (let k = 1; k <= BOARDS.length; k++) { const c = (cur + k) % BOARDS.length; if (listOf(BOARDS[c]).length) { n = c; break; } }
+  restartProg();
+  if (n === cur) return;
+  switching = true;
+  $('row').className = 'row out';
+  setTimeout(() => { cur = n; switching = false; draw(true); }, 520);
+}
+function update(b) {
+  data = b || {};
+  if (switching) return;
+  const m = META[BOARDS[cur]];
+  if (!listOf(BOARDS[cur]).length && BOARDS.some((x) => listOf(x).length)) { cur = BOARDS.findIndex((x) => listOf(x).length); return draw(true); }
+  const key = BOARDS[cur] + JSON.stringify(listOf(BOARDS[cur]).map((s) => [s.uniqueId, s[m.f], s.avatar]));
+  if (key !== shownKey) draw(!shownKey);
+}
+draw(false);
+if (BOARDS.length > 1) { restartProg(); timer = setInterval(next, EVERY * 1000); }
+const socket = connect();
+socket.on('init', (d) => update(d.boards));
+socket.on('boards', update);
+</script>
+</body>
+</html>

@@ -20,6 +20,8 @@
       { key: 'top-gifters', icon: '👑', name: 'أكبر الداعمين', rel: 'top?board=gifters', titled: 1, size: [420, 330], sim: 'gift', desc: 'أعلى 5 بالعملات في البث الحالي.' },
       { key: 'top-likers', icon: '👍', name: 'أكثر الكبّاسين', rel: 'top?board=likers', titled: 1, size: [420, 330], sim: 'like', desc: 'أعلى 5 باللايكات في البث الحالي.' },
       { key: 'top-sharers', icon: '🔁', name: 'أكثر المشاركين', rel: 'top?board=sharers', titled: 1, size: [420, 330], sim: 'share', desc: 'أعلى 5 بالمشاركات في البث الحالي.' },
+      { key: 'top-legends', icon: '🔥', name: 'لوحة الأساطير (تتبدّل)', rel: 'legends', size: [1000, 420], sims: ['gift', 'like'], sim: 'gift', legend: 1,
+        desc: 'أكبر الداعمين وأكثر الكبّاسين يتبدّلون كل كم ثانية، بإطارات أسطورية حول صورهم.' },
       { key: 'top-gift', icon: '🏆', name: 'أعلى هدية', rel: 'topgift', size: [420, 520], sim: 'bigGift', titled: 1, colors: 1, period: 1,
         desc: 'أغلى هدية وحدة وصلت هالأسبوع (أو في البث الحالي) مع صورة اللي أرسلها.' },
     ]),
@@ -66,6 +68,14 @@
     { v: 'podium', name: 'منصة التتويج', ar: 0.62 },
     { v: 'orbs', name: 'دوائر', ar: 0.42 },
   ];
+  const LEGEND_STYLES = [
+    { v: 'fire', name: '🔥 لهب', ar: 0.42 },
+    { v: 'royal', name: '👑 ملكي', ar: 0.42 },
+    { v: 'frost', name: '❄️ جليد', ar: 0.42 },
+    { v: 'galaxy', name: '🌌 مجرّة', ar: 0.42 },
+    { v: 'thunder', name: '⚡ صاعقة', ar: 0.42 },
+    { v: 'hex', name: '⬡ سداسي نيون', ar: 0.42 },
+  ];
   const JAR_STYLES = [
     { v: 'jar', name: 'جرة', ar: 1.25 },
     { v: 'bowl', name: 'حوض', ar: 1.25 },
@@ -80,6 +90,7 @@
   for (const w of window.WIDGETS) {
     if (w.goal) { w.titled = 1; w.styles = GOAL_STYLES; w.colors = 1; w.target = 1; }
     if (w.jar) w.styles = JAR_STYLES;
+    if (w.legend) { w.styles = LEGEND_STYLES; w.colors = 1; w.board = 1; }
     if (w.rel.startsWith('top?')) { w.board = 1; w.styles = BOARD_STYLES; w.colors = 1; }
   }
   window.widgetByKey = (k) => window.WIDGETS.find((w) => w.key === k);
@@ -94,6 +105,12 @@
     if (w.board && opts.full) q += '&full=1';
     if (w.board && opts.count) q += '&count=' + opts.count;
     if (w.period && opts.period) q += '&period=' + opts.period;
+    if (w.legend) {
+      if (opts.boards) q += '&boards=' + opts.boards;
+      if (opts.every) q += '&every=' + opts.every;
+      if (opts.anim === 0) q += '&anim=0';
+      for (const k of ['rc', 'nc', 'vc']) if (opts[k]) q += `&${k}=` + opts[k];
+    }
     return window.embedSrc(w, q + extra);
   };
   // رابط مستقل للودجت (بدون وضع المشهد) مع خياراته

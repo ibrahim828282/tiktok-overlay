@@ -122,6 +122,8 @@
   .vbox .vav.oct { border-radius: 0; clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); }
   .vbox .vav .av { width: 100%; height: 100%; border-radius: 0; font-size: var(--fs); box-shadow: none; }
   .vbox .vav .av { background: radial-gradient(circle at 35% 30%, #7c3aed, #1e1b4b 75%); }
+  .vbox .vav.hole { border-radius: 0; }
+  .vbox .vlayer { position: absolute; inset: 0; z-index: 1; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; }
   .vbox .vav.none .av { background: radial-gradient(circle, rgba(30, 20, 55, .9), rgba(8, 5, 20, .95)); color: rgba(255,255,255,.3); }
   .vbox .vtx { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
   .vbox .vtx .nm { font-size: var(--fn); max-width: 92%; text-shadow: 0 0 .3vw #000, 0 .1vw .2vw #000; }
@@ -160,7 +162,7 @@
 (function () {
   const p = new URLSearchParams(location.search);
   const n = Math.min(10, Math.max(3, Number(p.get('count')) || 5));
-  window.LG_VID = /^v(fire|ice|storm)$/.test(p.get('style') || 'vfire') ? (p.get('style') || 'vfire') : '';
+  window.LG_VID = /^v(fire|ice|storm|blood|gothic|diamond|shield)$/.test(p.get('style') || 'vfire') ? (p.get('style') || 'vfire') : '';
   window.LG_SIZES = [7.5, 6, 6, 5, 5, 4.4, 4.4, 4, 4, 3.6].slice(0, LG_VID ? 5 : n);
   const w = LG_VID ? 60 : LG_SIZES.reduce((a, s) => a + Math.max(s * 1.6, 7.4) + 0.4, 0) + 2;
   const r = document.getElementById('root');
@@ -182,7 +184,7 @@ let BOARDS = (params.get('boards') || 'gifters,likers').split(',').filter((b) =>
 BOARDS = [...new Set(BOARDS)];
 if (!BOARDS.length) BOARDS = ['gifters', 'likers'];
 const EVERY = Math.min(60, Math.max(3, Number(params.get('every')) || 7));
-const STYLES = ['vfire', 'vice', 'vstorm', 'fire', 'royal', 'frost', 'galaxy', 'thunder', 'hex'];
+const STYLES = ['vfire', 'vice', 'vstorm', 'vblood', 'vgothic', 'vdiamond', 'vshield', 'fire', 'royal', 'frost', 'galaxy', 'thunder', 'hex'];
 const STYLE = STYLES.includes(params.get('style')) ? params.get('style') : 'vfire';
 const FULL = params.get('full') === '1';
 const ANIM = params.get('anim') !== '0';
@@ -198,10 +200,15 @@ const DEF = {
   vfire: { rc: ['#ff6a00'], nc: '#ffffff', vc: '#fde68a' },
   vice: { rc: ['#38bdf8'], nc: '#ffffff', vc: '#fef08a' },
   vstorm: { rc: ['#a855f7'], nc: '#ffffff', vc: '#e9d5ff' },
+  vblood: { rc: ['#dc2626'], nc: '#ffffff', vc: '#fca5a5' },
+  vgothic: { rc: ['#f97316'], nc: '#fde68a', vc: '#fdba74' },
+  vdiamond: { rc: ['#93c5fd'], nc: '#ffffff', vc: '#bfdbfe' },
+  vshield: { rc: ['#d4a017'], nc: '#fde68a', vc: '#ffffff' },
 }[STYLE];
 // مواقع أماكن الصور والأرقام واللوحات داخل فيديو الإطار (بكسل من 1536×644). الترتيب: المركز 1..5
-const VGEO = {"fire":{"av":[[765,352,133],[440,372,116],[1100,372,116],[150,408,88],[1383,410,90]],"bd":[[857,440,46],[512,452,38],[1175,452,38],[213,476,30],[1448,476,30]],"pl":[[766,539,300,70],[441,538,250,62],[1094,538,250,62],[150,543,225,58],[1384,543,225,58]]},"ice":{"av":[[791,312,124],[441,340,105],[1113,340,105],[160,370,84],[1385,370,85]],"bd":[[766,465,50],[428,472,42],[1102,474,42],[152,485,34],[1388,488,34]],"pl":[[764,552,300,52],[427,550,240,46],[1105,550,240,46],[146,548,210,44],[1388,548,210,44]]},"storm":{"av":[[768,350,140],[437,370,117],[1102,370,117],[152,395,84],[1385,395,87]],"bd":[[768,465,42],[437,476,36],[1102,476,36],[152,490,28],[1385,490,28]],"pl":[[768,550,300,56],[437,549,250,50],[1102,549,250,50],[152,548,210,46],[1385,548,210,46]]}};
-const VID = { vfire: ['fire', 'circle'], vice: ['ice', 'circle'], vstorm: ['storm', 'oct'] }[STYLE];
+const VGEO = {"fire":{"av":[[765,352,133],[440,372,116],[1100,372,116],[150,408,88],[1383,410,90]],"bd":[[857,440,46],[512,452,38],[1175,452,38],[213,476,30],[1448,476,30]],"pl":[[766,539,300,70],[441,538,250,62],[1094,538,250,62],[150,543,225,58],[1384,543,225,58]]},"ice":{"av":[[791,312,124],[441,340,105],[1113,340,105],[160,370,84],[1385,370,85]],"bd":[[766,465,50],[428,472,42],[1102,474,42],[152,485,34],[1388,488,34]],"pl":[[764,552,300,52],[427,550,240,46],[1105,550,240,46],[146,548,210,44],[1388,548,210,44]]},"storm":{"av":[[768,350,140],[437,370,117],[1102,370,117],[152,395,84],[1385,395,87]],"bd":[[768,465,42],[437,476,36],[1102,476,36],[152,490,28],[1385,490,28]],"pl":[[768,550,300,56],[437,549,250,50],[1102,549,250,50],[152,548,210,46],[1385,548,210,46]]},"blood":{"W":1536,"H":656,"av":[[659,194,877,456],[404,254,573,474],[964,254,1133,474],[203,313,337,479],[1201,313,1333,478]],"pl":[[634,486,901,540],[400,496,583,537],[960,496,1138,537],[187,499,346,535],[1192,499,1348,535]]},"gothic":{"W":1536,"H":656,"av":[[644,208,885,445],[349,254,540,464],[999,253,1185,459],[90,318,238,472],[1301,322,1448,472]],"pl":[[614,486,918,546],[314,492,566,543],[968,492,1220,543],[70,497,260,538],[1274,497,1472,538]]},"diamond":{"W":1536,"H":656,"av":[[629,159,906,451],[337,238,550,469],[987,238,1199,470],[77,284,251,474],[1285,284,1459,473]],"pl":[[628,540,911,603],[338,547,558,600],[978,546,1200,600],[61,548,267,599],[1270,549,1473,599]]},"shield":{"W":1536,"H":656,"av":[[636,184,899,458],[326,233,550,468],[985,233,1207,468],[73,292,248,472],[1286,293,1460,473]],"pl":[[610,537,923,594],[314,533,560,579],[974,533,1221,579],[53,530,268,575],[1266,532,1481,575]]}};
+const VID = { vfire: ['fire', 'circle'], vice: ['ice', 'circle'], vstorm: ['storm', 'oct'],
+  vblood: ['blood', 'hole'], vgothic: ['gothic', 'hole'], vdiamond: ['diamond', 'hole'], vshield: ['shield', 'hole'] }[STYLE];
 const rankColor = (i) => RC[i] || DEF.rc[Math.min(i, DEF.rc.length - 1)];
 const root = $('root');
 root.classList.add('st-' + STYLE);
@@ -293,9 +300,11 @@ function draw(animate) {
 let vbox = null;
 function drawVideo(row, top, m) {
   const [name, shape] = VID, g = VGEO[name];
-  const k = 60 / 1536; // vw لكل بكسل من الفيديو
+  const GW = g.W || 1536, GH = g.H || 644;
+  const k = 60 / GW; // vw لكل بكسل من الفيديو
   if (!vbox) {
     vbox = el('div', 'vbox');
+    vbox.style.aspectRatio = `${GW} / ${GH}`;
     const v = el('video');
     Object.assign(v, { muted: true, loop: true, autoplay: ANIM, playsInline: true, src: `frames/${name}.webm` });
     v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
@@ -304,26 +313,45 @@ function drawVideo(row, top, m) {
   }
   if (row.firstChild !== vbox) row.replaceChildren(vbox);
   vbox.querySelectorAll('.vs').forEach((e) => e.remove());
+  // الإطارات اللي شكل مكان الصورة فيها مو دائرة: الصور داخل طبقة مقصوصة على شكل الفتحات
+  let layer = vbox;
+  if (shape === 'hole') {
+    layer = vbox.querySelector('.vlayer');
+    if (!layer) {
+      layer = el('div', 'vlayer');
+      const mu = `url(frames/${name}-mask.png)`;
+      Object.assign(layer.style, { maskImage: mu, webkitMaskImage: mu });
+      vbox.prepend(layer);
+    }
+  }
   for (let i = 0; i < 5; i++) {
     const s = top[i];
-    const [cx, cy, r] = g.av[i], [px, py, pw, ph] = g.pl[i];
+    // الإطارات الجديدة: مكان الصورة مفتوح بشكله داخل الفيديو، فالصورة مستطيل تحته (bbox بالبكسل)
+    let cx, cy, r, px, py, pw, ph, bw, bh;
+    if (g.W) {
+      const [x0, y0, x1, y1] = g.av[i], [a0, b0, a1, b1] = g.pl[i];
+      cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; bw = (x1 - x0) * 1.08; bh = (y1 - y0) * 1.08; r = Math.min(bw, bh) / 2;
+      px = (a0 + a1) / 2; py = (b0 + b1) / 2; pw = a1 - a0; ph = b1 - b0;
+    } else {
+      [cx, cy, r] = g.av[i]; [px, py, pw, ph] = g.pl[i]; bw = bh = r * 2.1;
+    }
     const R = r * 1.05;
     const d = ['0ms', '120ms', '120ms', '240ms', '240ms'][i];
-    const a = el('div', `vav vs ${shape === 'oct' ? 'oct' : ''} ${s ? '' : 'none'}`);
-    Object.assign(a.style, { left: ((cx - R) / 1536) * 100 + '%', top: ((cy - R) / 644) * 100 + '%', width: ((2 * R) / 1536) * 100 + '%', height: ((2 * R) / 644) * 100 + '%' });
+    const a = el('div', `vav vs ${shape === 'oct' ? 'oct' : ''} ${shape === 'hole' ? 'hole' : ''} ${s ? '' : 'none'}`);
+    Object.assign(a.style, { left: ((cx - bw / 2) / GW) * 100 + '%', top: ((cy - bh / 2) / GH) * 100 + '%', width: (bw / GW) * 100 + '%', height: (bh / GH) * 100 + '%' });
     a.style.setProperty('--d', d);
     a.style.setProperty('--fs', (R * 0.8 * k).toFixed(2) + 'vw');
     a.append(avatarEl(s || { nickname: '؟' }, 'av'));
     const t = el('div', 'vtx vs');
-    Object.assign(t.style, { left: ((px - pw / 2) / 1536) * 100 + '%', top: ((py - ph / 2) / 644) * 100 + '%', width: (pw / 1536) * 100 + '%', height: (ph / 644) * 100 + '%' });
+    Object.assign(t.style, { left: ((px - pw / 2) / GW) * 100 + '%', top: ((py - ph / 2) / GH) * 100 + '%', width: (pw / GW) * 100 + '%', height: (ph / GH) * 100 + '%' });
     t.style.setProperty('--d', d);
     // لوحة الجليد رفيعة: الاسم والسكور على سطر واحد
-    const inl = name === 'ice';
+    const inl = ['ice', 'blood', 'gothic'].includes(name);
     if (inl) t.classList.add('inl');
     t.style.setProperty('--fn', (ph * (inl ? 0.5 : 0.4) * k).toFixed(2) + 'vw');
     t.style.setProperty('--fv', (ph * (inl ? 0.44 : 0.32) * k).toFixed(2) + 'vw');
     t.append(el('div', 'nm', s ? s.nickname || '—' : '—'), el('div', 'sc', s ? `${m.u} ${num(s[m.f])}` : ''));
-    vbox.append(a, t);
+    layer.append(a); vbox.append(t);
   }
 }
 function restartProg() {

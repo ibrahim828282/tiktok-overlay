@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>سحب الشات</title>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  /* اللي يكتب الكلمة في الشات يدخل السحب، والسحب يبدأ من اللوحة.  ?title=  ?color= / ?c1= */
+  .ga { position: absolute; right: 2vw; top: 2vw; width: 32vw; padding: 1.6vw; border-radius: 1.8vw; text-align: center;
+    background: linear-gradient(160deg, rgba(25, 8, 45, .92), rgba(45, 8, 40, .92));
+    border: .2vw solid color-mix(in srgb, var(--c1) 80%, transparent);
+    box-shadow: 0 0 1.2vw color-mix(in srgb, var(--c1) 60%, transparent), 0 0 3vw color-mix(in srgb, var(--c2) 35%, transparent); }
+  .title { font-size: 2vw; font-weight: 900; text-shadow: 0 0 .7vw var(--c1); }
+  .how { margin-top: 1vw; font-size: 1.45vw; font-weight: 700; color: #f5d0fe; }
+  .kw { display: inline-block; padding: .2vw 1vw; margin: 0 .3vw; border-radius: 1vw; color: #fff; font-weight: 900;
+    background: linear-gradient(135deg, var(--c2), var(--c1)); box-shadow: 0 0 .8vw var(--c1); }
+  .count { margin-top: 1vw; font-size: 1.3vw; color: #e9d5ff; font-weight: 700; }
+  .count b { font-size: 1.8vw; color: #fff; }
+  .avs { display: flex; justify-content: center; margin-top: .8vw; min-height: 3vw; }
+  .avs .av { width: 3vw; height: 3vw; margin-inline-start: -.7vw; border: .15vw solid #1a0b2e; font-size: 1.3vw; }
+  .av { border-radius: 50%; object-fit: cover; background: linear-gradient(135deg, var(--c2), var(--c1));
+    display: grid; place-items: center; font-weight: 900; color: #fff; flex: none; }
+  .reel { display: none; margin-top: 1vw; height: 9vw; position: relative; overflow: hidden; border-radius: 1.2vw;
+    background: rgba(0,0,0,.35); border: .15vw solid rgba(255,255,255,.15); }
+  .reel .row { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 1vw; }
+  .reel .av { width: 5.5vw; height: 5.5vw; font-size: 2.4vw; border: .2vw solid #fff; }
+  .reel .nm { font-size: 2.3vw; font-weight: 900; max-width: 20vw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rolling .reel { display: block; }
+  .rolling .how, .rolling .avs { display: none; }
+  .win .reel { display: block; border-color: #facc15; box-shadow: 0 0 2vw #facc15; animation: pop .6s cubic-bezier(.2, 1.5, .4, 1); }
+  .win .how, .win .avs { display: none; }
+  .crown { display: none; font-size: 1.6vw; font-weight: 900; color: #fde047; margin-top: .8vw; text-shadow: 0 0 .8vw #facc15; }
+  .win .crown { display: block; }
+  @keyframes pop { from { transform: scale(.7); } }
+  .conf { position: absolute; width: .7vw; height: 1.1vw; top: -2vw; border-radius: .15vw; animation: fall 2.6s linear forwards; }
+  @keyframes fall { to { transform: translateY(40vw) rotate(720deg); opacity: 0; } }
+</style>
+</head>
+<body class="overlay">
+<div class="ga" id="ga" data-ew="32">
+  <div class="title" id="title">🎁 سحب الشات</div>
+  <div class="how" id="how"></div>
+  <div class="reel" id="reel"><div class="row" id="row"></div></div>
+  <div class="crown" id="crown">👑 الفايز!</div>
+  <div class="count" id="count"></div>
+  <div class="avs" id="avs"></div>
+</div>
+<script src="../vendor/socket.io.min.js"></script>
+<script src="client.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+if (params.get('title')) $('title').textContent = params.get('title');
+let rolling = false, view = null;
+
+function showRow(u) {
+  const nm = document.createElement('div'); nm.className = 'nm'; nm.textContent = u.nickname || '—';
+  $('row').replaceChildren(avatarEl(u, 'av'), nm);
+}
+function render(v) {
+  view = v;
+  if (rolling) return;
+  const ga = $('ga');
+  ga.classList.toggle('win', !!v.winner);
+  ga.classList.remove('rolling');
+  if (v.winner) showRow(v.winner);
+  const how = $('how');
+  if (v.open) {
+    how.replaceChildren('اكتب ', Object.assign(document.createElement('span'), { className: 'kw', textContent: v.keyword }), ' في الشات للدخول');
+  } else how.textContent = v.count ? 'التسجيل مقفل — انتظروا السحب 🎲' : 'السحب يبدأ قريب ✨';
+  $('count').replaceChildren('👥 ', Object.assign(document.createElement('b'), { textContent: v.count.toLocaleString('en') }), ' مشارك');
+  $('avs').replaceChildren(...v.recent.slice(-9).map((u) => avatarEl(u, 'av')));
+}
+function confetti() {
+  const ga = $('ga');
+  for (let i = 0; i < 40; i++) {
+    const c = document.createElement('div'); c.className = 'conf';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.background = [THEME.c1, THEME.c2, '#facc15', '#fff'][i % 4];
+    c.style.animationDelay = Math.random() * 0.6 + 's';
+    c.style.animationDuration = 2 + Math.random() * 1.5 + 's';
+    ga.append(c);
+    setTimeout(() => c.remove(), 4500);
+  }
+}
+function spin({ winner, pool }) {
+  rolling = true;
+  const ga = $('ga');
+  ga.classList.remove('win'); ga.classList.add('rolling');
+  const seq = [...pool, winner];
+  let i = 0, delay = 60;
+  const next = () => {
+    showRow(seq[i]);
+    i++;
+    if (i < seq.length) { delay *= 1.11; setTimeout(next, delay); }
+    else {
+      rolling = false;
+      ga.classList.remove('rolling'); ga.classList.add('win');
+      confetti();
+      if (view) render({ ...view, winner });
+    }
+  };
+  next();
+}
+const socket = connect();
+socket.on('init', (d) => render(d.giveaway));
+socket.on('giveaway', render);
+socket.on('giveaway-draw', spin);
+</script>
+</body>
+</html>

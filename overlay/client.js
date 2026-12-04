@@ -13,6 +13,25 @@
   window.serverUrl = (p) => (/^https?:/.test(p) ? p : window.SERVER + p);
   window.connect = () => (sameOrigin ? io() : io(window.SERVER, { transports: ['websocket'] }));
 
+  // ألوان الودجت: ?color=pink|cyan|gold|green|red|white أو ?c1=#hex&c2=#hex (لون مخصص)
+  const COLORS = { pink: ['#ec4899', '#a855f7'], cyan: ['#22d3ee', '#3b82f6'], gold: ['#facc15', '#f97316'],
+    green: ['#4ade80', '#14b8a6'], red: ['#fb7185', '#e11d48'], white: ['#f5f5f5', '#a1a1aa'] };
+  const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : null);
+  let [c1, c2] = COLORS[params.get('color')] || COLORS.pink;
+  if (hex(params.get('c1'))) { c1 = hex(params.get('c1')); c2 = hex(params.get('c2')) || c1; }
+  window.THEME = { c1, c2 };
+  document.documentElement.style.setProperty('--c1', c1);
+  document.documentElement.style.setProperty('--c2', c2);
+  // صورة/حرف بديل لصاحب الحدث
+  window.avatarEl = (u, cls) => {
+    let e;
+    if (u?.avatar) { e = document.createElement('img'); e.src = u.avatar; e.referrerPolicy = 'no-referrer';
+      e.onerror = () => { const d = document.createElement('div'); d.className = cls; d.textContent = (u.nickname || '?').charAt(0); e.replaceWith(d); };
+    } else { e = document.createElement('div'); e.textContent = (u?.nickname || '?').charAt(0); }
+    e.className = cls;
+    return e;
+  };
+
   // وضع embed=1 (داخل المشهد): الودجت كامل يتصغّر/يتكبّر على قد مربعه (بالعرض والطول)
   // بدون ما ينقص منه شي، ويتوسّط المربع. التكبير على <body> عشان ما يتعارض مع أنيميشن الودجت.
   if (params.get('embed') === '1') {

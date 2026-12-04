@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>السابثون</title>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  /* عدّاد تنازلي يزيد مع الهدايا والمتابعات (الإعدادات من اللوحة)  ?title=  ?color= / ?c1= */
+  .sb { position: absolute; left: 50%; top: 2vw; transform: translateX(-50%); width: 34vw; padding: 1vw 1.6vw 1.2vw; text-align: center;
+    border-radius: 1.6vw; background: linear-gradient(160deg, rgba(15, 5, 30, .92), rgba(35, 8, 40, .92));
+    border: .2vw solid color-mix(in srgb, var(--c1) 80%, transparent);
+    box-shadow: 0 0 1.2vw color-mix(in srgb, var(--c1) 60%, transparent), inset 0 0 2vw color-mix(in srgb, var(--c2) 25%, transparent); }
+  .title { font-size: 1.5vw; font-weight: 900; color: #f5d0fe; letter-spacing: .05vw; }
+  .time { font-size: 6vw; line-height: 1.05; font-weight: 900; direction: ltr; font-variant-numeric: tabular-nums;
+    background: linear-gradient(180deg, #fff, color-mix(in srgb, var(--c1) 60%, #fff)); -webkit-background-clip: text; background-clip: text; color: transparent;
+    filter: drop-shadow(0 0 .6vw var(--c1)); }
+  .state { font-size: 1.1vw; font-weight: 700; color: #c4b5fd; min-height: 1.4vw; }
+  .end .time { animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: .35; } }
+  .adds { height: 2.6vw; display: flex; justify-content: center; align-items: center; margin-top: .3vw; }
+  .add { display: flex; align-items: center; gap: .5vw; padding: .3vw .9vw; border-radius: 1vw; font-size: 1.2vw; font-weight: 800;
+    background: rgba(20, 6, 38, .88); border: .12vw solid var(--c1); animation: up 3s ease forwards; white-space: nowrap; }
+  .add b { color: #86efac; direction: ltr; }
+  .add .av { width: 1.8vw; height: 1.8vw; border-radius: 50%; object-fit: cover; background: var(--c2); display: grid; place-items: center; font-size: .9vw; }
+  @keyframes up { 0% { opacity: 0; transform: translateY(-1vw) scale(.8); } 12%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(1vw); } }
+</style>
+</head>
+<body class="overlay">
+<div class="sb" id="sb" data-ew="34">
+  <div class="title" id="title">⏱️ السابثون</div>
+  <div class="time" id="time">00:00:00</div>
+  <div class="state" id="state"></div>
+  <div class="adds" id="adds"></div>
+</div>
+<script src="../vendor/socket.io.min.js"></script>
+<script src="client.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const $ = (id) => document.getElementById(id);
+if (params.get('title')) $('title').textContent = params.get('title');
+let sb = { running: false, left: 0, endsAt: 0 }, skew = 0;
+const pad = (n) => String(n).padStart(2, '0');
+function fmt(ms) {
+  const t = Math.max(0, Math.ceil(ms / 1000));
+  return `${pad(Math.floor(t / 3600))}:${pad(Math.floor(t / 60) % 60)}:${pad(t % 60)}`;
+}
+function tick() {
+  const left = sb.running ? sb.endsAt - (Date.now() + skew) : sb.left;
+  $('time').textContent = fmt(left);
+  const ended = sb.running && left <= 0;
+  $('sb').classList.toggle('end', ended);
+  $('state').textContent = ended ? 'انتهى الوقت! 🎉' : sb.running ? '' : '⏸ متوقف';
+}
+setInterval(tick, 250);
+function set(v) { sb = v; if (v.serverNow) skew = v.serverNow - Date.now(); tick(); }
+function added(a) {
+  const d = document.createElement('div'); d.className = 'add';
+  const t = Math.round(a.sec);
+  const txt = t >= 60 ? `${t >= 0 ? '+' : ''}${Math.floor(t / 60)}د ${t % 60 ? (t % 60) + 'ث' : ''}` : `${t >= 0 ? '+' : ''}${t}ث`;
+  if (a.user?.nickname) d.append(avatarEl(a.user, 'av'), a.user.nickname + ' ');
+  d.append(Object.assign(document.createElement('b'), { textContent: txt.trim() }));
+  $('adds').prepend(d);
+  while ($('adds').children.length > 1) $('adds').lastChild.remove();
+  setTimeout(() => d.remove(), 3100);
+}
+const socket = connect();
+socket.on('init', (d) => set(d.subathon));
+socket.on('subathon', set);
+socket.on('subathon-add', added);
+</script>
+</body>
+</html>

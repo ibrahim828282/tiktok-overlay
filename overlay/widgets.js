@@ -29,6 +29,24 @@
       { key: 'goal-coins', icon: '🎯', name: 'هدف الهدايا', rel: 'goal?type=coins', size: [800, 140], goal: 1, sim: 'gift', desc: 'شريط يمتلي مع العملات لين يوصل الهدف.' },
       { key: 'goal-likes', icon: '❤️', name: 'هدف اللايكات', rel: 'goal?type=likes', size: [800, 140], goal: 1, sim: 'like', desc: 'شريط يمتلي مع اللايكات.' },
       { key: 'goal-follows', icon: '👤', name: 'هدف المتابعة', rel: 'goal?type=follows', size: [800, 140], goal: 1, sim: 'follow', desc: 'شريط يمتلي مع المتابعين الجدد.' },
+      { key: 'goal-total', icon: '👥', name: 'إجمالي المتابعين', rel: 'goal?type=total', size: [360, 470], goal: 1, defStyle: 'avatar', sim: 'follow',
+        desc: 'كل متابعين حسابك مقابل هدف تحدده (مثل 100,000). يتحدث لحاله عند الاتصال ومع كل متابع جديد.' },
+    ]),
+    ...g('ألعاب وتفاعل', [
+      { key: 'jar', icon: '🫙', name: 'جرة الهدايا', rel: 'jar', size: [560, 700], sim: 'gift', titled: 1, colors: 1, jar: 1,
+        desc: 'كل هدية تطيح داخل الجرة وتتكدّس فوق بعض، ومعها مجموع العملات وآخر داعم.' },
+      { key: 'giveaway', icon: '🎲', name: 'سحب الشات', rel: 'giveaway', size: [640, 520], sim: 'join', titled: 1, colors: 1,
+        desc: 'اللي يكتب الكلمة في الشات يدخل السحب، وتسحب الفايز من صفحة «الألعاب والتفاعل».' },
+      { key: 'subathon', icon: '⏱️', name: 'السابثون', rel: 'subathon', size: [640, 330], sim: 'gift', titled: 1, colors: 1,
+        desc: 'عدّاد تنازلي يزيد وقته مع الهدايا والمتابعات والاشتراكات. تتحكم فيه من «الألعاب والتفاعل».' },
+      { key: 'fireworks', icon: '🎆', name: 'ألعاب نارية للهدايا', rel: 'fireworks', size: [1920, 1080], sim: 'bigGift', colors: 1,
+        desc: 'ألعاب نارية تنطلق مع كل هدية، وتكثر مع الهدايا الغالية.' },
+    ]),
+    ...g('عدّادات', [
+      { key: 'viewers', icon: '👁️', name: 'عدد المشاهدين', rel: 'viewers', size: [420, 130], sim: 'viewers', titled: 1, colors: 1,
+        desc: 'عدد اللي يشوفون البث الحين، يتحدث لحظة بلحظة.' },
+      { key: 'giftbar', icon: '🎁', name: 'شريط الهدايا', rel: 'giftbar', size: [1150, 120], sim: 'gift', titled: 1, colors: 1,
+        desc: 'آخر الهدايا تمشي في شريط: صورة الداعم والهدية وعددها.' },
     ]),
     ...g('شاشات الأكشنات', screens),
   ];
@@ -38,6 +56,12 @@
     { v: 'pill', name: 'كبسولة', ar: 0.13 },
     { v: 'line', name: 'خط رفيع', ar: 0.13 },
     { v: 'ring', name: 'دائرة', ar: 1.3 },
+    { v: 'avatar', name: 'صورتك', ar: 1.3 },
+  ];
+  const JAR_STYLES = [
+    { v: 'jar', name: 'جرة', ar: 1.25 },
+    { v: 'bowl', name: 'حوض', ar: 1.25 },
+    { v: 'heart', name: 'قلب', ar: 1.25 },
   ];
   // ألوان جاهزة (c = الأساسي، c2 = الثاني). وتقدر تختار أي لون من «لون مخصص».
   window.WIDGET_COLORS = [
@@ -47,6 +71,7 @@
   ];
   for (const w of window.WIDGETS) {
     if (w.goal) { w.titled = 1; w.styles = GOAL_STYLES; w.colors = 1; w.target = 1; }
+    if (w.jar) w.styles = JAR_STYLES;
   }
   window.widgetByKey = (k) => window.WIDGETS.find((w) => w.key === k);
   // رابط ودجت في المشهد مع خياراته (العنوان/الشكل/اللون)

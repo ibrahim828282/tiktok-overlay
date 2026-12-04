@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>ألعاب نارية للهدايا</title>
+<link rel="stylesheet" href="../theme.css">
+<style>
+  /* ألعاب نارية مع كل هدية، تكبر مع قيمة الهدية. ?min= أقل عدد عملات يطلق الألعاب (الافتراضي 1) */
+  #fx { position: absolute; inset: 0; width: 100vw; height: 100vh; }
+  canvas { width: 100%; height: 100%; display: block; }
+</style>
+</head>
+<body class="overlay">
+<div id="fx" data-ew="100" data-efill><canvas id="cv"></canvas></div>
+<script src="../vendor/socket.io.min.js"></script>
+<script src="client.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const MIN = Math.max(1, Number(params.get('min')) || 1);
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+let W = 0, H = 0;
+function resize() { const d = Math.min(2, devicePixelRatio || 1); W = cv.width = cv.clientWidth * d; H = cv.height = cv.clientHeight * d; }
+addEventListener('resize', resize); resize();
+const rockets = [], sparks = [];
+const PALETTE = () => [THEME.c1, THEME.c2, '#facc15', '#22d3ee', '#f472b6', '#a3e635', '#fff'];
+function launch(delay = 0) {
+  setTimeout(() => {
+    const x = W * (0.15 + Math.random() * 0.7);
+    rockets.push({ x, y: H, vx: (Math.random() - 0.5) * W * 0.002, vy: -H * (0.016 + Math.random() * 0.006),
+      ty: H * (0.15 + Math.random() * 0.35), color: PALETTE()[Math.floor(Math.random() * 7)] });
+  }, delay);
+}
+function burst(x, y, color) {
+  const n = 70 + Math.floor(Math.random() * 40), sp = H * 0.006;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, v = sp * (0.4 + Math.random() * 0.8);
+    sparks.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 1, color: Math.random() < 0.2 ? '#fff' : color });
+  }
+}
+function frame() {
+  ctx.globalCompositeOperation = 'destination-out';
+  ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.fillRect(0, 0, W, H); // أثر خفيف مع خلفية شفافة
+  ctx.globalCompositeOperation = 'lighter';
+  for (let i = rockets.length - 1; i >= 0; i--) {
+    const r = rockets[i];
+    r.x += r.vx; r.y += r.vy; r.vy += H * 0.00012;
+    ctx.fillStyle = r.color; ctx.beginPath(); ctx.arc(r.x, r.y, H * 0.004, 0, 7); ctx.fill();
+    if (r.y <= r.ty || r.vy >= 0) { burst(r.x, r.y, r.color); rockets.splice(i, 1); }
+  }
+  for (let i = sparks.length - 1; i >= 0; i--) {
+    const s = sparks[i];
+    s.x += s.vx; s.y += s.vy; s.vy += H * 0.00008; s.vx *= 0.985; s.vy *= 0.985; s.life -= 0.012;
+    if (s.life <= 0) { sparks.splice(i, 1); continue; }
+    ctx.globalAlpha = s.life; ctx.fillStyle = s.color;
+    ctx.beginPath(); ctx.arc(s.x, s.y, H * 0.0028, 0, 7); ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+  requestAnimationFrame(frame);
+}
+frame();
+const socket = connect();
+socket.on('event', (ev) => {
+  if (ev.type !== 'gift' || (ev.totalCoins || 0) < MIN) return;
+  const n = Math.min(14, 1 + Math.floor(Math.log2(1 + (ev.totalCoins || 1))) + (ev.big ? 4 : 0));
+  for (let i = 0; i < n; i++) launch(i * 260 + Math.random() * 200);
+});
+</script>
+</body>
+</html>

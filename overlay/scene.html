@@ -24,10 +24,12 @@ let sc = { w: 1920, h: 1080, layers: [] };
 
 function fit() {
   // نكبّر/نصغّر المشهد كامل على قد الصفحة (LIVE Studio يعطي أي مقاس)
-  const s = Math.min(innerWidth / sc.w, innerHeight / sc.h);
+  // نمدّ المشهد على الصفحة كاملة بالعرض والطول كل واحد لحاله.
+  // LIVE Studio أحيانًا يفتح الرابط بمقاس أفقي ثم يمطّه داخل مربع عمودي؛ المدّ هنا يعاكس مطّه
+  // فيطلع كل ودجت في مكانه وبشكله الصحيح. لو المقاسات متطابقة النتيجة نفسها بالضبط.
   box.style.width = sc.w + 'px';
   box.style.height = sc.h + 'px';
-  box.style.transform = `scale(${s})`;
+  box.style.transform = `scale(${innerWidth / sc.w}, ${innerHeight / sc.h})`;
 }
 function render(scene) {
   if (!scene) return;

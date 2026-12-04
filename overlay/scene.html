@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>المشهد</title>
+<style>
+  html, body { margin: 0; padding: 0; background: transparent; overflow: hidden; width: 100vw; height: 100vh; }
+  #scene { position: absolute; top: 0; left: 0; transform-origin: 0 0; direction: ltr; }
+  #scene iframe { position: absolute; border: 0; background: transparent; overflow: hidden; }
+</style>
+</head>
+<body>
+<!-- رابط واحد للبث فيه كل الودجات اللي رتبتها في صفحة «المشهد» باللوحة -->
+<div id="scene"></div>
+<script src="../vendor/socket.io.min.js"></script>
+<script src="client.js"></script>
+<script src="widgets.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+const portQ = params.get('port') ? `&port=${encodeURIComponent(params.get('port'))}` : '';
+const box = document.getElementById('scene');
+const frames = new Map(); // id → iframe
+let sc = { w: 1920, h: 1080, layers: [] };
+
+function fit() {
+  // نكبّر/نصغّر المشهد كامل على قد الصفحة (LIVE Studio يعطي أي مقاس)
+  const s = Math.min(innerWidth / sc.w, innerHeight / sc.h);
+  box.style.width = sc.w + 'px';
+  box.style.height = sc.h + 'px';
+  box.style.transform = `scale(${s})`;
+}
+function render(scene) {
+  if (!scene) return;
+  sc = scene;
+  const keep = new Set();
+  sc.layers.forEach((l, i) => {
+    const w = widgetByKey(l.widget);
+    if (!w) return;
+    const src = embedSrc(w, portQ);
+    let f = frames.get(l.id);
+    if (!f || f.dataset.src !== src) {
+      f?.remove();
+      f = document.createElement('iframe');
+      f.dataset.src = src;
+      f.src = src;
+      f.allow = 'autoplay';
+      f.setAttribute('scrolling', 'no');
+      frames.set(l.id, f);
+      box.append(f);
+    }
+    // الترتيب بـ z-index (نقل الـ iframe داخل الصفحة يعيد تحميله)
+    Object.assign(f.style, { left: l.x + 'px', top: l.y + 'px', width: l.w + 'px', height: l.h + 'px', zIndex: String(i + 1) });
+    keep.add(l.id);
+  });
+  for (const [id, f] of frames) if (!keep.has(id)) { f.remove(); frames.delete(id); }
+  fit();
+}
+addEventListener('resize', fit);
+const socket = connect();
+socket.on('init', (d) => render(d.scene));
+socket.on('scene', render);
+</script>
+</body>
+</html>

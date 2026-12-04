@@ -12,4 +12,20 @@
   // رابط ملف من البرنامج (فيديو/صوت/صورة الأكشنات)
   window.serverUrl = (p) => (/^https?:/.test(p) ? p : window.SERVER + p);
   window.connect = () => (sameOrigin ? io() : io(window.SERVER, { transports: ['websocket'] }));
+
+  // وضع embed=1 (داخل المشهد): العنصر الرئيسي [data-ew] يتكبّر ليملأ مربع الودجت بالعرض.
+  // نستخدم zoom (مو transform) عشان ما يتعارض مع أنيميشن الودجت نفسه.
+  if (params.get('embed') === '1') {
+    const apply = () => {
+      const el = document.querySelector('[data-ew]');
+      if (!el) return;
+      const ew = Number(el.dataset.ew) || 100;
+      Object.assign(el.style, {
+        position: 'absolute', top: '0', right: '0', left: 'auto', bottom: 'auto', margin: '0',
+        width: `${ew}vw`, minWidth: '0', maxWidth: 'none', transform: 'none', zoom: String(100 / ew),
+      });
+      if ('efill' in el.dataset) { el.style.height = `${ew}vh`; el.style.maxHeight = 'none'; }
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', apply); else apply();
+  }
 })();

@@ -69,7 +69,10 @@
     { v: 'orbs', name: 'دوائر', ar: 0.42 },
   ];
   const LEGEND_STYLES = [
-    { v: 'fire', name: '🔥 لهب', ar: 0.42 },
+    { v: 'vfire', name: '🔥 إطار ناري', ar: 0.5 },
+    { v: 'vice', name: '🌙 هلال الجليد', ar: 0.5 },
+    { v: 'vstorm', name: '💜 البرق البنفسجي', ar: 0.5 },
+    { v: 'fire', name: '🔥 لهب خفيف', ar: 0.42 },
     { v: 'royal', name: '👑 ملكي', ar: 0.42 },
     { v: 'frost', name: '❄️ جليد', ar: 0.42 },
     { v: 'galaxy', name: '🌌 مجرّة', ar: 0.42 },

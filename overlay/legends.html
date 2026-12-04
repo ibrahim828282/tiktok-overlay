@@ -115,6 +115,21 @@
   .st-hex .plate { transform: skewX(-12deg); background: rgba(11, 4, 32, .9); border: .14vw solid var(--rc); box-shadow: 0 0 .8vw var(--rc), inset 0 0 .6vw color-mix(in srgb, var(--rc) 40%, transparent); }
   .st-hex .plate > * { transform: skewX(12deg); }
 
+  /* ---- إطارات الفيديو (vfire / vice / vstorm): الإطار فيديو شفاف والصور تحته ---- */
+  .vbox { position: relative; width: 100%; aspect-ratio: 1536 / 644; direction: ltr; }
+  .vbox video { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+  .vbox .vav { position: absolute; z-index: 1; border-radius: 50%; overflow: hidden; }
+  .vbox .vav.oct { border-radius: 0; clip-path: polygon(29.3% 0, 70.7% 0, 100% 29.3%, 100% 70.7%, 70.7% 100%, 29.3% 100%, 0 70.7%, 0 29.3%); }
+  .vbox .vav .av { width: 100%; height: 100%; border-radius: 0; font-size: var(--fs); box-shadow: none; }
+  .vbox .vav .av { background: radial-gradient(circle at 35% 30%, #7c3aed, #1e1b4b 75%); }
+  .vbox .vav.none .av { background: radial-gradient(circle, rgba(30, 20, 55, .9), rgba(8, 5, 20, .95)); color: rgba(255,255,255,.3); }
+  .vbox .vtx { position: absolute; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .vbox .vtx .nm { font-size: var(--fn); max-width: 92%; text-shadow: 0 0 .3vw #000, 0 .1vw .2vw #000; }
+  .vbox .vtx .sc { font-size: var(--fv); text-shadow: 0 0 .3vw #000, 0 .1vw .2vw #000; }
+  .vbox .vtx.inl { flex-direction: row; gap: .5vw; }
+  .row.in .vs { animation: flipIn .8s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: var(--d); }
+  .row.out .vs { animation: flipOut .35s ease-in both; animation-delay: calc(var(--d) * .4); }
+
   .still *, .still *::before, .still *::after { animation: none !important; }
 </style>
 </head>
@@ -145,8 +160,9 @@
 (function () {
   const p = new URLSearchParams(location.search);
   const n = Math.min(10, Math.max(3, Number(p.get('count')) || 5));
-  window.LG_SIZES = [7.5, 6, 6, 5, 5, 4.4, 4.4, 4, 4, 3.6].slice(0, n);
-  const w = LG_SIZES.reduce((a, s) => a + Math.max(s * 1.6, 7.4) + 0.4, 0) + 2;
+  window.LG_VID = /^v(fire|ice|storm)$/.test(p.get('style') || 'vfire') ? (p.get('style') || 'vfire') : '';
+  window.LG_SIZES = [7.5, 6, 6, 5, 5, 4.4, 4.4, 4, 4, 3.6].slice(0, LG_VID ? 5 : n);
+  const w = LG_VID ? 60 : LG_SIZES.reduce((a, s) => a + Math.max(s * 1.6, 7.4) + 0.4, 0) + 2;
   const r = document.getElementById('root');
   r.dataset.ew = w.toFixed(1);
   r.style.width = w.toFixed(1) + 'vw';
@@ -166,8 +182,8 @@ let BOARDS = (params.get('boards') || 'gifters,likers').split(',').filter((b) =>
 BOARDS = [...new Set(BOARDS)];
 if (!BOARDS.length) BOARDS = ['gifters', 'likers'];
 const EVERY = Math.min(60, Math.max(3, Number(params.get('every')) || 7));
-const STYLES = ['fire', 'royal', 'frost', 'galaxy', 'thunder', 'hex'];
-const STYLE = STYLES.includes(params.get('style')) ? params.get('style') : 'fire';
+const STYLES = ['vfire', 'vice', 'vstorm', 'fire', 'royal', 'frost', 'galaxy', 'thunder', 'hex'];
+const STYLE = STYLES.includes(params.get('style')) ? params.get('style') : 'vfire';
 const FULL = params.get('full') === '1';
 const ANIM = params.get('anim') !== '0';
 const hex = (v) => (/^[0-9a-f]{6}$/i.test(v || '') ? '#' + v : null);
@@ -179,11 +195,18 @@ const DEF = {
   galaxy: { rc: ['#c084fc', '#818cf8', '#818cf8', '#f0abfc'], nc: '#ffffff', vc: '#fde68a' },
   thunder: { rc: ['#22d3ee', '#a78bfa', '#a78bfa', '#60a5fa'], nc: '#ffffff', vc: '#a5f3fc' },
   hex: { rc: ['#facc15', '#e5e7eb', '#fb923c', '#ec4899', '#22d3ee'], nc: '#ffffff', vc: '#fde68a' },
+  vfire: { rc: ['#ff6a00'], nc: '#ffffff', vc: '#fde68a' },
+  vice: { rc: ['#38bdf8'], nc: '#ffffff', vc: '#fef08a' },
+  vstorm: { rc: ['#a855f7'], nc: '#ffffff', vc: '#e9d5ff' },
 }[STYLE];
+// مواقع أماكن الصور والأرقام واللوحات داخل فيديو الإطار (بكسل من 1536×644). الترتيب: المركز 1..5
+const VGEO = {"fire":{"av":[[765,352,133],[440,372,116],[1100,372,116],[150,408,88],[1383,410,90]],"bd":[[857,440,46],[512,452,38],[1175,452,38],[213,476,30],[1448,476,30]],"pl":[[766,539,300,70],[441,538,250,62],[1094,538,250,62],[150,543,225,58],[1384,543,225,58]]},"ice":{"av":[[791,312,124],[441,340,105],[1113,340,105],[160,370,84],[1385,370,85]],"bd":[[766,465,50],[428,472,42],[1102,474,42],[152,485,34],[1388,488,34]],"pl":[[764,552,300,52],[427,550,240,46],[1105,550,240,46],[146,548,210,44],[1388,548,210,44]]},"storm":{"av":[[768,350,140],[437,370,117],[1102,370,117],[152,395,84],[1385,395,87]],"bd":[[768,465,42],[437,476,36],[1102,476,36],[152,490,28],[1385,490,28]],"pl":[[768,550,300,56],[437,549,250,50],[1102,549,250,50],[152,548,210,46],[1385,548,210,46]]}};
+const VID = { vfire: ['fire', 'circle'], vice: ['ice', 'circle'], vstorm: ['storm', 'oct'] }[STYLE];
 const rankColor = (i) => RC[i] || DEF.rc[Math.min(i, DEF.rc.length - 1)];
 const root = $('root');
 root.classList.add('st-' + STYLE);
 if (!ANIM) { root.classList.add('still'); document.querySelectorAll('animate').forEach((a) => a.remove()); }
+if (VID) $('row').classList.add('vid');
 root.style.setProperty('--nc', hex(params.get('nc')) || DEF.nc);
 root.style.setProperty('--vc', hex(params.get('vc')) || DEF.vc);
 root.style.setProperty('--every', EVERY + 's');
@@ -258,12 +281,50 @@ function draw(animate) {
   if ($('ttl').textContent !== m.t) { $('ttl').textContent = m.t; $('ttl').classList.remove('swap'); void $('ttl').offsetWidth; $('ttl').classList.add('swap'); }
   const row = $('row');
   row.className = 'row' + (animate ? ' in' : '');
+  if (VID) return drawVideo(row, top, m);
   if (!top.length) { row.replaceChildren(el('div', 'empty', 'بانتظار أول داعم…')); return; }
   // الأول في النص، والباقي يتوزعون يمين ويسار
   const order = [];
   top.forEach((s, i) => (i % 2 ? order.unshift([s, i]) : order.push([s, i])));
   row.replaceChildren(...order.map(([s, i]) => slot(s, i, m.f, m.u)));
   tuneFilters();
+}
+// إطار الفيديو: الفيديو ثابت (ما يعيد التشغيل مع كل تبديل)، والصور والأسماء تتبدّل تحته/فوقه
+let vbox = null;
+function drawVideo(row, top, m) {
+  const [name, shape] = VID, g = VGEO[name];
+  const k = 60 / 1536; // vw لكل بكسل من الفيديو
+  if (!vbox) {
+    vbox = el('div', 'vbox');
+    const v = el('video');
+    Object.assign(v, { muted: true, loop: true, autoplay: ANIM, playsInline: true, src: `frames/${name}.webm` });
+    v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+    if (ANIM) v.play?.().catch(() => {});
+    vbox.append(v);
+  }
+  if (row.firstChild !== vbox) row.replaceChildren(vbox);
+  vbox.querySelectorAll('.vs').forEach((e) => e.remove());
+  for (let i = 0; i < 5; i++) {
+    const s = top[i];
+    const [cx, cy, r] = g.av[i], [px, py, pw, ph] = g.pl[i];
+    const R = r * 1.05;
+    const d = ['0ms', '120ms', '120ms', '240ms', '240ms'][i];
+    const a = el('div', `vav vs ${shape === 'oct' ? 'oct' : ''} ${s ? '' : 'none'}`);
+    Object.assign(a.style, { left: ((cx - R) / 1536) * 100 + '%', top: ((cy - R) / 644) * 100 + '%', width: ((2 * R) / 1536) * 100 + '%', height: ((2 * R) / 644) * 100 + '%' });
+    a.style.setProperty('--d', d);
+    a.style.setProperty('--fs', (R * 0.8 * k).toFixed(2) + 'vw');
+    a.append(avatarEl(s || { nickname: '؟' }, 'av'));
+    const t = el('div', 'vtx vs');
+    Object.assign(t.style, { left: ((px - pw / 2) / 1536) * 100 + '%', top: ((py - ph / 2) / 644) * 100 + '%', width: (pw / 1536) * 100 + '%', height: (ph / 644) * 100 + '%' });
+    t.style.setProperty('--d', d);
+    // لوحة الجليد رفيعة: الاسم والسكور على سطر واحد
+    const inl = name === 'ice';
+    if (inl) t.classList.add('inl');
+    t.style.setProperty('--fn', (ph * (inl ? 0.5 : 0.4) * k).toFixed(2) + 'vw');
+    t.style.setProperty('--fv', (ph * (inl ? 0.44 : 0.32) * k).toFixed(2) + 'vw');
+    t.append(el('div', 'nm', s ? s.nickname || '—' : '—'), el('div', 'sc', s ? `${m.u} ${num(s[m.f])}` : ''));
+    vbox.append(a, t);
+  }
 }
 function restartProg() {
   const p = $('prog'); p.classList.remove('run'); void p.offsetWidth; p.classList.add('run');

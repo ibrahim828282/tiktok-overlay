@@ -39,12 +39,14 @@
     { v: 'line', name: 'خط رفيع', ar: 0.13 },
     { v: 'ring', name: 'دائرة', ar: 1.3 },
   ];
+  // ألوان جاهزة (c = الأساسي، c2 = الثاني). وتقدر تختار أي لون من «لون مخصص».
   window.WIDGET_COLORS = [
-    { v: 'pink', name: 'وردي', c: '#ec4899' }, { v: 'cyan', name: 'سماوي', c: '#22d3ee' }, { v: 'gold', name: 'ذهبي', c: '#facc15' },
-    { v: 'green', name: 'أخضر', c: '#4ade80' }, { v: 'red', name: 'أحمر', c: '#fb7185' }, { v: 'white', name: 'أبيض', c: '#f5f5f5' },
+    { v: 'pink', name: 'وردي', c: '#ec4899', c2: '#a855f7' }, { v: 'cyan', name: 'سماوي', c: '#22d3ee', c2: '#3b82f6' },
+    { v: 'gold', name: 'ذهبي', c: '#facc15', c2: '#f97316' }, { v: 'green', name: 'أخضر', c: '#4ade80', c2: '#14b8a6' },
+    { v: 'red', name: 'أحمر', c: '#fb7185', c2: '#e11d48' }, { v: 'white', name: 'أبيض', c: '#f5f5f5', c2: '#a1a1aa' },
   ];
   for (const w of window.WIDGETS) {
-    if (w.goal) { w.titled = 1; w.styles = GOAL_STYLES; w.colors = 1; }
+    if (w.goal) { w.titled = 1; w.styles = GOAL_STYLES; w.colors = 1; w.target = 1; }
   }
   window.widgetByKey = (k) => window.WIDGETS.find((w) => w.key === k);
   // رابط ودجت في المشهد مع خياراته (العنوان/الشكل/اللون)
@@ -53,6 +55,8 @@
     if (w.titled && opts.title) q += '&title=' + encodeURIComponent(opts.title);
     if (w.styles && opts.style) q += '&style=' + encodeURIComponent(opts.style);
     if (w.colors && opts.color) q += '&color=' + encodeURIComponent(opts.color);
+    if (w.colors && opts.c1) q += '&c1=' + encodeURIComponent(opts.c1) + '&c2=' + encodeURIComponent(opts.c2 || opts.c1);
+    if (w.target && opts.target > 0) q += '&target=' + opts.target;
     return window.embedSrc(w, q + extra);
   };
   // رابط الودجت داخل المشهد (وضع embed: الودجت يملأ مربعه)

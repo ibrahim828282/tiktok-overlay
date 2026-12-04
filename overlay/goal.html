@@ -86,7 +86,12 @@ const STYLES = { bar: 50, pill: 40, line: 40, ring: 16 }; // عرض كل شكل 
 const COLORS = { pink: ['#ec4899', '#a855f7'], cyan: ['#22d3ee', '#3b82f6'], gold: ['#facc15', '#f97316'],
   green: ['#4ade80', '#14b8a6'], red: ['#fb7185', '#e11d48'], white: ['#f5f5f5', '#a1a1aa'] };
 const style = STYLES[params.get('style')] ? params.get('style') : 'bar';
-const [c1, c2] = COLORS[params.get('color')] || COLORS.pink;
+// ?c1=#hex&c2=#hex = لون مخصص (يغلب ?color=)
+const hex = (v) => (/^#[0-9a-f]{6}$/i.test(v || '') ? v : null);
+let [c1, c2] = COLORS[params.get('color')] || COLORS.pink;
+if (hex(params.get('c1'))) { c1 = hex(params.get('c1')); c2 = hex(params.get('c2')) || c1; }
+// ?target= هدف خاص لهذا الودجت (بدل هدف صفحة «الأهداف»)
+const OWN_TARGET = Math.floor(Number(params.get('target'))) || 0;
 const goalEl = $('goal');
 goalEl.classList.add('s-' + style);
 goalEl.dataset.ew = STYLES[style];
@@ -123,7 +128,7 @@ function render({ coins, goal }) {
   countTo(coins);
 }
 const socket = connect();
-const pickGoal = (g) => g && g[TYPE] && render({ coins: g[TYPE].value, goal: g[TYPE].target });
+const pickGoal = (g) => g && g[TYPE] && render({ coins: g[TYPE].value, goal: OWN_TARGET > 0 ? OWN_TARGET : g[TYPE].target });
 socket.on('init', (d) => pickGoal(d.goals));
 socket.on('goals', pickGoal);
 </script>

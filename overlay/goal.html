@@ -5,26 +5,60 @@
 <title>شريط الهدف</title>
 <link rel="stylesheet" href="../theme.css">
 <style>
-  .goal { position: absolute; left: 50%; bottom: 4vw; transform: translateX(-50%); width: 50vw; }
-  .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: .6vw; padding: 0 .4vw; }
-  .title { font-size: 1.8vw; font-weight: 900; text-shadow: var(--glow-pink); }
-  .nums { font-size: 1.6vw; font-weight: 700; direction: ltr; text-shadow: var(--glow-purple); }
-  .nums b { color: #f9a8d4; }
+  /* ?style=bar (الافتراضي) | pill | ring | line   ?color=pink | cyan | gold | green | red   ?title= */
+  .goal { --c1: #ec4899; --c2: #a855f7; position: absolute; left: 50%; bottom: 4vw; transform: translateX(-50%); width: 50vw; }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 1vw; margin-bottom: .6vw; padding: 0 .4vw; }
+  .title { font-size: 1.8vw; font-weight: 900; text-shadow: 0 0 .6vw var(--c1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nums { font-size: 1.6vw; font-weight: 700; direction: ltr; white-space: nowrap; text-shadow: 0 0 .6vw var(--c2); }
+  .nums b { color: color-mix(in srgb, var(--c1) 45%, #fff); }
   .track { position: relative; height: 3vw; border-radius: 3vw; background: rgba(20, 5, 40, .8); overflow: hidden;
-    border: .18vw solid rgba(236,72,153,.85); box-shadow: 0 0 1vw rgba(236,72,153,.7), 0 0 2.5vw rgba(168,85,247,.45); }
+    border: .18vw solid color-mix(in srgb, var(--c1) 85%, transparent);
+    box-shadow: 0 0 1vw color-mix(in srgb, var(--c1) 70%, transparent), 0 0 2.5vw color-mix(in srgb, var(--c2) 45%, transparent); }
   /* الامتلاء من اليمين لليسار بما يناسب RTL */
-  .fill { position: absolute; inset-block: 0; right: 0; width: 0; border-radius: 3vw; background: var(--grad);
-    box-shadow: 0 0 1.2vw rgba(236,72,153,.9); transition: width 1.2s cubic-bezier(.22, 1, .36, 1); overflow: hidden; }
+  .fill { position: absolute; inset-block: 0; right: 0; width: 0; border-radius: 3vw; background: linear-gradient(270deg, var(--c1), var(--c2));
+    box-shadow: 0 0 1.2vw color-mix(in srgb, var(--c1) 90%, transparent); transition: width 1.2s cubic-bezier(.22, 1, .36, 1); overflow: hidden; }
   .fill::after { content: ''; position: absolute; inset: 0;
     background: linear-gradient(100deg, transparent 30%, rgba(255,255,255,.45) 50%, transparent 70%);
     animation: shine 2.4s linear infinite; }
   .pct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 1.5vw; font-weight: 900;
     text-shadow: 0 0 .5vw #000; direction: ltr; }
-  .done .track { animation: pulse 1s ease-in-out infinite; }
+  .ring { display: none; }
+  .done .track, .done .ring svg { animation: pulse 1s ease-in-out infinite; }
   @keyframes shine { from { transform: translateX(100%); } to { transform: translateX(-100%); } }
-  @keyframes pulse { 50% { box-shadow: 0 0 2vw rgba(236,72,153,1), 0 0 5vw rgba(168,85,247,.9); } }
+  @keyframes pulse { 50% { filter: drop-shadow(0 0 1.5vw var(--c1)) brightness(1.2); } }
   .bump { animation: bump .5s ease; }
   @keyframes bump { 40% { transform: scale(1.15); } }
+
+  /* كبسولة: العنوان والأرقام داخل الشريط */
+  .s-pill { width: 40vw; }
+  .s-pill .track { height: 4.6vw; }
+  .s-pill .head { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0 1.8vw; align-items: center; }
+  .s-pill .title { font-size: 1.7vw; text-shadow: 0 0 .4vw #000; }
+  .s-pill .nums { font-size: 1.5vw; text-shadow: 0 0 .4vw #000; }
+  .s-pill .nums b { color: #fff; }
+  .s-pill .pct { display: none; }
+
+  /* خط: شريط رفيع بدون إطار */
+  .s-line { width: 40vw; }
+  .s-line .title { font-size: 1.5vw; }
+  .s-line .nums { font-size: 1.3vw; }
+  .s-line .track { height: 1.1vw; border: 0; background: rgba(255,255,255,.14); box-shadow: none; }
+  .s-line .pct { display: none; }
+
+  /* دائرة */
+  .s-ring { width: 16vw; display: flex; flex-direction: column; align-items: center; }
+  .s-ring .track { display: none; }
+  .s-ring .ring { display: block; position: relative; width: 13vw; height: 13vw; order: 1; }
+  .s-ring .head { order: 2; flex-direction: column; align-items: center; gap: .2vw; margin: .7vw 0 0; padding: 0; max-width: 100%; }
+  .s-ring .title { font-size: 1.6vw; max-width: 16vw; text-align: center; }
+  .s-ring .nums { font-size: 1.4vw; }
+  .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+  .ring circle { fill: none; stroke-width: 9; }
+  .ring .bg { stroke: rgba(20, 5, 40, .85); }
+  .ring .fg { stroke: url(#rg); stroke-linecap: round; stroke-dasharray: 251.3; stroke-dashoffset: 251.3;
+    transition: stroke-dashoffset 1.2s cubic-bezier(.22, 1, .36, 1); filter: drop-shadow(0 0 .5vw var(--c1)); }
+  .rpct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.6vw; font-weight: 900; direction: ltr;
+    text-shadow: 0 0 .8vw var(--c1); }
 </style>
 </head>
 <body class="overlay">
@@ -34,15 +68,32 @@
     <div class="nums" id="nums"><b id="coins">0</b> / <span id="target">0</span> <span id="unit">🪙</span></div>
   </div>
   <div class="track"><div class="fill" id="fill"></div><div class="pct" id="pct">0%</div></div>
+  <div class="ring">
+    <svg viewBox="0 0 100 100"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="var(--c2)" id="rg1"/><stop offset="1" stop-color="var(--c1)" id="rg2"/></linearGradient></defs>
+      <circle class="bg" cx="50" cy="50" r="40"/><circle class="fg" id="arc" cx="50" cy="50" r="40"/></svg>
+    <div class="rpct" id="rpct">0%</div>
+  </div>
 </div>
 <script src="../vendor/socket.io.min.js"></script>
 <script src="client.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
-// ?type=coins (الافتراضي) | likes | follows — و ?title= لتغيير العنوان
+// ?type=coins (الافتراضي) | likes | follows — ?title= ?style= ?color=
 const params = new URLSearchParams(location.search);
 const TYPE = ['coins', 'likes', 'follows'].includes(params.get('type')) ? params.get('type') : 'coins';
 const META = { coins: ['🎯 هدف الهدايا', '🪙'], likes: ['❤️ هدف اللايكات', '❤️'], follows: ['➕ هدف المتابعة', '👤'] };
+const STYLES = { bar: 50, pill: 40, line: 40, ring: 16 }; // عرض كل شكل (vw) لوضع المشهد
+const COLORS = { pink: ['#ec4899', '#a855f7'], cyan: ['#22d3ee', '#3b82f6'], gold: ['#facc15', '#f97316'],
+  green: ['#4ade80', '#14b8a6'], red: ['#fb7185', '#e11d48'], white: ['#f5f5f5', '#a1a1aa'] };
+const style = STYLES[params.get('style')] ? params.get('style') : 'bar';
+const [c1, c2] = COLORS[params.get('color')] || COLORS.pink;
+const goalEl = $('goal');
+goalEl.classList.add('s-' + style);
+goalEl.dataset.ew = STYLES[style];
+goalEl.style.setProperty('--c1', c1);
+goalEl.style.setProperty('--c2', c2);
+$('rg1').setAttribute('stop-color', c2);
+$('rg2').setAttribute('stop-color', c1);
 $('title').textContent = params.get('title') || META[TYPE][0];
 $('unit').textContent = META[TYPE][1];
 let shown = 0, raf = null, finT = null;
@@ -64,9 +115,10 @@ function countTo(target) {
 function render({ coins, goal }) {
   const p = Math.min(100, goal > 0 ? (coins / goal) * 100 : 0);
   $('fill').style.width = p + '%';
-  $('pct').textContent = Math.floor(p) + '%';
+  $('arc').style.strokeDashoffset = String(251.3 * (1 - p / 100));
+  $('pct').textContent = $('rpct').textContent = Math.floor(p) + '%';
   $('target').textContent = goal.toLocaleString('en');
-  $('goal').classList.toggle('done', p >= 100);
+  goalEl.classList.toggle('done', p >= 100);
   if (coins > shown) { $('nums').classList.remove('bump'); void $('nums').offsetWidth; $('nums').classList.add('bump'); }
   countTo(coins);
 }

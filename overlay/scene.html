@@ -36,7 +36,7 @@ function render(scene) {
   sc.layers.forEach((l, i) => {
     const w = widgetByKey(l.widget);
     if (!w) return;
-    const src = embedSrc(w, portQ);
+    const src = layerSrc(w, l.opts, portQ);
     let f = frames.get(l.id);
     if (!f || f.dataset.src !== src) {
       f?.remove();

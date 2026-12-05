@@ -11,7 +11,7 @@
   .title { font-size: 1.8vw; font-weight: 900; text-shadow: 0 0 .6vw var(--c1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .nums { font-size: 1.6vw; font-weight: 700; direction: ltr; white-space: nowrap; text-shadow: 0 0 .6vw var(--c2); }
   .nums b { color: color-mix(in srgb, var(--c1) 45%, #fff); }
-  .track { position: relative; height: 3vw; border-radius: 3vw; background: rgba(20, 5, 40, .8); overflow: hidden;
+  .track { position: relative; height: calc(3vw * var(--bh, 1)); border-radius: 3vw; background: var(--tbg, rgba(20, 5, 40, var(--bgo, .8))); overflow: hidden;
     border: .18vw solid color-mix(in srgb, var(--c1) 85%, transparent);
     box-shadow: 0 0 1vw color-mix(in srgb, var(--c1) 70%, transparent), 0 0 2.5vw color-mix(in srgb, var(--c2) 45%, transparent); }
   /* الامتلاء من اليمين لليسار بما يناسب RTL */
@@ -31,7 +31,7 @@
 
   /* كبسولة: العنوان والأرقام داخل الشريط */
   .s-pill { width: 40vw; }
-  .s-pill .track { height: 4.6vw; }
+  .s-pill .track { height: calc(4.6vw * var(--bh, 1)); }
   .s-pill .head { position: absolute; inset: 0; z-index: 2; margin: 0; padding: 0 1.8vw; align-items: center; }
   .s-pill .title { font-size: 1.7vw; text-shadow: 0 0 .4vw #000; }
   .s-pill .nums { font-size: 1.5vw; text-shadow: 0 0 .4vw #000; }
@@ -42,7 +42,7 @@
   .s-line { width: 40vw; }
   .s-line .title { font-size: 1.5vw; }
   .s-line .nums { font-size: 1.3vw; }
-  .s-line .track { height: 1.1vw; border: 0; background: rgba(255,255,255,.14); box-shadow: none; }
+  .s-line .track { height: calc(1.1vw * var(--bh, 1)); border: 0; background: var(--tbg, rgba(255,255,255,.14)); box-shadow: none; }
   .s-line .pct { display: none; }
 
   /* دائرة */
@@ -54,7 +54,7 @@
   .s-ring .nums { font-size: 1.4vw; }
   .ring svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
   .ring circle { fill: none; stroke-width: 9; }
-  .ring .bg { stroke: rgba(20, 5, 40, .85); }
+  .ring .bg { stroke: var(--tbg, rgba(20, 5, 40, .85)); }
   .ring .fg { stroke: url(#rg); stroke-linecap: round; stroke-dasharray: 251.3; stroke-dashoffset: 251.3;
     transition: stroke-dashoffset 1.2s cubic-bezier(.22, 1, .36, 1); filter: drop-shadow(0 0 .5vw var(--c1)); }
   .me { display: none; }
@@ -70,6 +70,11 @@
   .s-avatar .nums { font-size: 2.6vw; font-weight: 900; text-shadow: 0 0 .8vw var(--c1); }
   .s-avatar .nums b { color: #fff; }
   .s-avatar .title { font-size: 1.5vw; max-width: 18vw; text-align: center; }
+  /* العنوان تحت الشريط */
+  .tp-bottom.s-bar, .tp-bottom.s-line { display: flex; flex-direction: column; }
+  .tp-bottom.s-bar .head, .tp-bottom.s-line .head { order: 2; margin: .6vw 0 0; }
+  .shake { animation: shake .45s ease; }
+  @keyframes shake { 20% { translate: -.5vw 0; } 40% { translate: .5vw 0; } 60% { translate: -.3vw 0; } 80% { translate: .3vw 0; } }
   .rpct { position: absolute; inset: 0; display: grid; place-items: center; font-size: 2.6vw; font-weight: 900; direction: ltr;
     text-shadow: 0 0 .8vw var(--c1); }
 </style>
@@ -108,7 +113,15 @@ if (hex(params.get('c1'))) { c1 = hex(params.get('c1')); c2 = hex(params.get('c2
 const OWN_TARGET = Math.floor(Number(params.get('target'))) || 0;
 const goalEl = $('goal');
 goalEl.classList.add('s-' + style);
-goalEl.dataset.ew = STYLES[style];
+// عرض الشريط وارتفاعه ولون خلفيته ومكان العنوان (من نافذة الإعدادات)
+const pp = (k) => { const n = Number(params.get(k)); return n >= 30 && n <= 300 ? n / 100 : 1; };
+const BW = ['bar', 'pill', 'line'].includes(style) ? pp('bw') : 1;
+goalEl.dataset.ew = Math.round(STYLES[style] * BW * 10) / 10;
+if (BW !== 1) goalEl.style.width = goalEl.dataset.ew + 'vw';
+if (pp('bh') !== 1) goalEl.style.setProperty('--bh', pp('bh'));
+if (/^[0-9a-f]{6}$/i.test(params.get('tbg') || '')) goalEl.style.setProperty('--tbg', '#' + params.get('tbg'));
+if (params.get('tp') === 'bottom') goalEl.classList.add('tp-bottom');
+const SHAKE = params.get('shk') === '1';
 goalEl.style.setProperty('--c1', c1);
 goalEl.style.setProperty('--c2', c2);
 $('rg1').setAttribute('stop-color', c2);
@@ -139,6 +152,7 @@ function render({ coins, goal }) {
   $('target').textContent = goal.toLocaleString('en');
   goalEl.classList.toggle('done', p >= 100);
   if (coins > shown) { $('nums').classList.remove('bump'); void $('nums').offsetWidth; $('nums').classList.add('bump'); }
+  if (SHAKE && coins > shown && shown > 0) { goalEl.classList.remove('shake'); void goalEl.offsetWidth; goalEl.classList.add('shake'); }
   countTo(coins);
 }
 const socket = connect();

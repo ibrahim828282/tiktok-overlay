@@ -100,6 +100,7 @@
     if (w.legend) { w.styles = LEGEND_STYLES; w.colors = 1; w.board = 1; }
     if (w.rel.startsWith('top?')) { w.board = 1; w.styles = BOARD_STYLES; w.colors = 1; }
   }
+  window.LOOK_KEYS = ['zm', 'ts', 'tts', 'avs', 'rh', 'op', 'nc', 'vc', 'font', 'frm', 'dir', 'notitle', 'noanim', 'bw', 'bh', 'tbg', 'tp', 'shk'];
   window.widgetByKey = (k) => window.WIDGETS.find((w) => w.key === k);
   // رابط ودجت في المشهد مع خياراته (العنوان/الشكل/اللون)
   window.layerSrc = (w, opts = {}, extra = '') => {
@@ -116,7 +117,13 @@
       if (opts.boards) q += '&boards=' + opts.boards;
       if (opts.every) q += '&every=' + opts.every;
       if (opts.anim === 0) q += '&anim=0';
-      for (const k of ['rc', 'nc', 'vc']) if (opts[k]) q += `&${k}=` + opts[k];
+      if (opts.rc) q += '&rc=' + opts.rc;
+    }
+    // إعدادات المظهر العامة (نافذة ⚙)
+    for (const k of window.LOOK_KEYS) {
+      const v = opts[k];
+      if (v === undefined || v === null || v === '') continue;
+      q += `&${k}=` + encodeURIComponent(v);
     }
     return window.embedSrc(w, q + extra);
   };

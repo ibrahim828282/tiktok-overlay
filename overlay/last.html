@@ -8,7 +8,7 @@
   /* شريط صغير: "آخر متابع / آخر هدية / آخر لايك / آخر تعليق" */
   .card { position: absolute; top: 2vw; right: 2vw; display: flex; align-items: center; gap: 1vw; min-width: 24vw; max-width: 40vw;
     padding: .8vw 1.4vw .8vw 1vw; border-radius: 3vw; direction: rtl;
-    background: linear-gradient(135deg, rgba(40, 10, 70, .9), rgba(70, 10, 55, .9));
+    background: linear-gradient(135deg, rgba(40, 10, 70, var(--bgo, .9)), rgba(70, 10, 55, var(--bgo, .9)));
     border: .18vw solid var(--accent, var(--pink)); box-shadow: 0 0 1vw var(--accent, var(--pink)), 0 0 2.5vw rgba(168,85,247,.45); }
   .av { width: 3.8vw; height: 3.8vw; border-radius: 50%; object-fit: cover; flex: none; background: var(--grad);
     display: grid; place-items: center; font-size: 1.8vw; font-weight: 900; border: .15vw solid #fff; }

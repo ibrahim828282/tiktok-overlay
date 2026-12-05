@@ -16,7 +16,7 @@
 
   /* ---- قائمة (صندوق) ---- */
   .s-list { width: 22vw; padding: 1.2vw; border-radius: 1.4vw;
-    background: linear-gradient(160deg, rgba(40, 10, 70, .88), rgba(70, 10, 55, .88));
+    background: linear-gradient(160deg, rgba(40, 10, 70, var(--bgo, .88)), rgba(70, 10, 55, var(--bgo, .88)));
     border: .18vw solid color-mix(in srgb, var(--c2) 85%, transparent);
     box-shadow: 0 0 1vw color-mix(in srgb, var(--c2) 70%, transparent), 0 0 3vw color-mix(in srgb, var(--c1) 30%, transparent); }
   .s-list h2 { margin: 0 0 .8vw; font-size: 1.6vw; font-weight: 900; text-align: center; text-shadow: 0 0 .6vw var(--c1); }
@@ -62,7 +62,7 @@
   .p2 { --m: #d1d5db; } .p2 .step { height: 5vw; }
   .p3 { --m: #fb923c; } .p3 .step { height: 3.6vw; }
   .rest { list-style: none; margin: .8vw 0 0; padding: 0; display: grid; gap: .35vw; }
-  .rest li { display: flex; align-items: center; gap: .6vw; padding: .35vw .8vw; border-radius: 2vw; background: rgba(20, 6, 38, .8);
+  .rest li { display: flex; align-items: center; gap: .6vw; padding: .35vw .8vw; border-radius: 2vw; background: rgba(20, 6, 38, var(--bgo, .8));
     border: .1vw solid color-mix(in srgb, var(--c1) 50%, transparent); font-size: 1.1vw; font-weight: 800; }
   .rest .av { width: 2vw; height: 2vw; font-size: .9vw; }
   .rest .name { flex: 1; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
